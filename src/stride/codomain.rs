@@ -43,7 +43,7 @@ use crate::basis::{
     CanonicalBasis, CombAsTuple, ComparePath, EQ_MODE, EmitBasisTerm, IntoBasisCombination,
     MergeAdd, Mode, ModeEnd, PATH_ORDER, PathOrdering, SplitModePrefix,
 };
-use crate::f2::{F2, F2OrOutput, F2OrScalar, F2Scalar, ValidF2Value, clmul};
+use crate::f2::{F2, F2OrOutput, F2OrScalar, F2Scalar, ValidF2Value, clmul_maybe_swap};
 use crate::integer::{
     ArithAdd, BOTH_STATIC, INCREASE, IS_NON_NEG, Int, Integer, Sum, add, bit_length, bitor, int,
     mul, shiftl, sub, uint,
@@ -1411,7 +1411,12 @@ const impl<S: [const] ShapeScalar, I: [const] Integer> LinearBoundsWalk<S> for I
 const impl<S: [const] ShapeScalar, V: [const] F2Scalar> LinearBoundsWalk<S> for F2<V> {
     fn walk_linear_bounds(self, shape: S, acc: LinearBoundsAcc) -> LinearBoundsAcc {
         let max_c = sub(shape.value(), 1);
-        let span = clmul(max_c, self.value());
+        let span = clmul_maybe_swap(
+            max_c,
+            self.value(),
+            S::STATIC_VALUE.is_some(),
+            V::STATIC_VALUE.is_some(),
+        );
         acc.push_f2_span(span)
     }
 }

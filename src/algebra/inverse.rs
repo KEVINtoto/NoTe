@@ -195,7 +195,7 @@ use crate::basis::{
 };
 use crate::f2::{
     BinaryPreimages, F2, F2Scalar, F2XorOutput, F2XorScalar, ValidF2Value, clmul_maybe_overflows,
-    f2, f2_add,
+    clmul_maybe_swap_and_overflows, f2, f2_add,
 };
 use crate::integer::{
     BOTH_STATIC, IS_NON_NEG, Int, Integer, bit_floor, bit_length, bitxor, carry_free_mask, div, eq,
@@ -611,9 +611,17 @@ impl DynamicExtent {
         }
     }
 
-    const fn advance_f2(current: Option<int>, extent: int) -> Self {
+    const fn advance_f2<CurrD: RightRunningExtent, S: ShapeScalar>(
+        current: Option<int>,
+        extent: int,
+    ) -> Self {
         match current {
-            Some(c) => Self(clmul_maybe_overflows(c, extent)),
+            Some(c) => Self(clmul_maybe_swap_and_overflows(
+                c,
+                extent,
+                CurrD::STATIC_EXTENT.is_some(),
+                S::STATIC_VALUE.is_some(),
+            )),
             None => Self(None),
         }
     }
@@ -1486,9 +1494,19 @@ pub enum F2RightFoldAction {
     DynamicStep,
 }
 
-const fn f2_residue_fits(s: int, residue: int, c: int) -> bool {
+const fn f2_residue_fits<S: ShapeScalar, D: F2Scalar, CurrD: RightRunningExtent>(
+    s: int,
+    residue: int,
+    c: int,
+) -> bool {
     let max_coord = sub(s, 1);
-    matches!(clmul_maybe_overflows(max_coord, residue), Some(product) if product < c)
+    let result = clmul_maybe_swap_and_overflows(
+        max_coord,
+        residue,
+        S::STATIC_VALUE.is_some(),
+        CurrD::STATIC_EXTENT.is_some() && D::STATIC_VALUE.is_some(),
+    );
+    matches!(result, Some(product) if product < c)
 }
 
 const fn f2_right_fold_action<S: ShapeScalar, D: F2Scalar, CurrD: RightRunningExtent>()
@@ -1513,7 +1531,7 @@ const fn f2_right_fold_action<S: ShapeScalar, D: F2Scalar, CurrD: RightRunningEx
             } else {
                 match S::STATIC_VALUE {
                     Some(s) => {
-                        if s <= 1 || !f2_residue_fits(s, residue, c) {
+                        if s <= 1 || !f2_residue_fits::<S, D, CurrD>(s, residue, c) {
                             return F2RightFoldAction::StaticSkip;
                         }
                         if clmul_maybe_overflows(c, s).is_none() {
@@ -1751,7 +1769,7 @@ where
         acc: Acc,
     ) -> Layout<Self::Shape, Self::Stride> {
         let s = self.0.shape.value();
-        let next_curr = DynamicExtent::advance_f2(curr_d.dynamic_extent(), s);
+        let next_curr = DynamicExtent::advance_f2::<CurrD, S>(curr_d.dynamic_extent(), s);
         let next_acc = acc.append_inverse_mode(self.0.shape, self.0.pps.to_f2());
         self.1.f2_right_inverse_fold(next_curr, next_acc)
     }
@@ -1924,7 +1942,7 @@ where
             false
         } else if let Some(c) = curr_opt {
             let residue = bitxor(c, d);
-            residue == 0 || f2_residue_fits(s, residue, c)
+            residue == 0 || f2_residue_fits::<S, D, CurrD>(s, residue, c)
         } else {
             false
         };
@@ -1937,7 +1955,7 @@ where
             } else {
                 f2_add(base_stride, acc.eval_f2_residue(f2(residue)))
             };
-            let next_curr = DynamicExtent::advance_f2(curr_opt, s);
+            let next_curr = DynamicExtent::advance_f2::<CurrD, S>(curr_opt, s);
             let next_acc = acc.append_inverse_mode(s, stride);
             self.1.f2_right_inverse_fold(next_curr, next_acc)
         } else {

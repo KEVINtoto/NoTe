@@ -355,6 +355,7 @@ pub(crate) const fn carry_free_mask(extent: int, stride: int) -> Option<uint> {
     Some(mask)
 }
 
+#[inline(always)]
 const fn eval_op(a: int, b: int, op: ArithOp) -> int {
     match op {
         ArithOp::Add => a.strict_add(b),
