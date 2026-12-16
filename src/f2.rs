@@ -595,7 +595,12 @@ const impl<A: [const] F2Operand, B: [const] F2Operand> F2MulOp<B, { F2MulDispatc
 {
     type OutputScalar = int;
     fn apply_f2_mul(self, rhs: B) -> F2<int> {
-        F2(clmul(self.operand_value(), rhs.operand_value()))
+        F2(clmul_maybe_swap(
+            self.operand_value(),
+            rhs.operand_value(),
+            A::STATIC_VALUE.is_some(),
+            B::STATIC_VALUE.is_some(),
+        ))
     }
 }
 
@@ -841,7 +846,26 @@ macro_rules! f2 {
     };
 }
 
+/// Places the static operand on the right, since carry-less
+/// multiplication iterates over the bits of the right operand.
+#[inline(always)]
+pub(crate) const fn clmul_maybe_swap_and_overflows(
+    a: int,
+    b: int,
+    a_static: bool,
+    b_static: bool,
+) -> Option<int> {
+    let (a, b) = if a_static && !b_static {
+        (b, a)
+    } else {
+        (a, b)
+    };
+
+    clmul_maybe_overflows(a, b)
+}
+
 /// Returns the carry-less product of non-negative operands, or `None` on overflow.
+#[inline(always)]
 pub(crate) const fn clmul_maybe_overflows(a: int, b: int) -> Option<int> {
     assert!(
         a >= 0 && b >= 0,
@@ -871,11 +895,19 @@ pub(crate) const fn clmul_maybe_overflows(a: int, b: int) -> Option<int> {
 }
 
 /// Carry-less (polynomial over GF(2)) multiplication for non-negative `int` operands.
+#[inline(always)]
+pub(crate) const fn clmul_maybe_swap(a: int, b: int, a_static: bool, b_static: bool) -> int {
+    clmul_maybe_swap_and_overflows(a, b, a_static, b_static).expect("integer arithmetic overflow")
+}
+
+/// Carry-less (polynomial over GF(2)) multiplication for non-negative `int` operands.
+#[inline(always)]
 pub(crate) const fn clmul(a: int, b: int) -> int {
     clmul_maybe_overflows(a, b).expect("integer arithmetic overflow")
 }
 
 /// Carry-less (polynomial over GF(2)) Euclidean division for non-negative `a` and positive `d`.
+#[inline(always)]
 pub(crate) const fn cldivmod(a: int, d: int) -> (int, int) {
     assert!(a >= 0, "carry-less division requires non-negative dividend");
     if d == 0 {

@@ -19,7 +19,7 @@ use noodle_cute::f2::{F2, StaticF2, f2, f2_divmod};
 use noodle_cute::integer::{Int, add, bitand, int, mul};
 use noodle_cute::layout::{Fraction, Layout, make_layout_like, recast, tiler_to_layout_with};
 use noodle_cute::shape::{crd2idx, idx2crd, in_bounds};
-use noodle_cute::stride::{coshape, inner_product, prefix_product_with};
+use noodle_cute::stride::{coshape, inner_product, linear_bounds, prefix_product_with};
 use noodle_cute::swizzle::{StaticSwizzle, Swizzle};
 use noodle_cute::tuple::Item;
 use noodle_cute::{e, f2 as f2_macro, int_tuple, tuple};
@@ -108,6 +108,100 @@ fn test_f2_arithmetic_comparison_and_swizzle_apply() {
     assert!(catch_unwind(|| f2_divmod(f2(10i32), 0i32)).is_err());
     assert!(catch_unwind(|| f2_divmod(f2(10i32), -3i32)).is_err());
     assert!(catch_unwind(|| f2_divmod(f2(Int::<0>), 0i32)).is_err());
+}
+
+#[test]
+fn mixed_f2_products_match_polynomial_expansions_in_both_orders() {
+    // Issue #9: use the set bits of each coefficient as an independent oracle.
+    macro_rules! check {
+        ($n:literal, $x:ident => $product:expr) => {{
+            let k = f2(Int::<$n>);
+            let layout = Layout::new(Int::<128>, k);
+            for $x in 0..128i32 {
+                let expected = f2($product);
+                assert_eq!(k * $x, expected);
+                assert_eq!($x * k, expected);
+                assert_eq!(k * f2($x), expected);
+                assert_eq!(f2($x) * k, expected);
+                assert_eq!(Int::<$n> * f2($x), expected);
+                assert_eq!(f2($x) * Int::<$n>, expected);
+                assert_eq!(f2($n) * $x, expected);
+                assert_eq!(layout($x), expected);
+            }
+        }};
+    }
+
+    check!(0, x => 0);
+    check!(1, x => x);
+    check!(8, x => x << 3);
+    check!(40, x => (x << 5) ^ (x << 3));
+    check!(128, x => x << 7);
+    check!(136, x => (x << 7) ^ (x << 3));
+}
+
+#[test]
+fn mixed_f2_products_preserve_runtime_checks_at_the_degree_limit() {
+    let high = f2(Int::<{ 1 << 30 }>);
+    let left: F2<int> = high * 1i32;
+    let right: F2<int> = 1i32 * high;
+    assert_eq!(left, high);
+    assert_eq!(right, high);
+    assert!(catch_unwind(|| high * 2i32).is_err());
+    assert!(catch_unwind(|| 2i32 * high).is_err());
+    assert!(catch_unwind(|| high * -1i32).is_err());
+    assert!(catch_unwind(|| -1i32 * high).is_err());
+}
+
+#[test]
+fn mixed_f2_prefix_products_and_linear_bounds() {
+    let expected = tuple![f2(5i32), f2(1i32), f2(1i32)];
+    assert_eq!(
+        idx2crd(f2(45i32), &int_tuple![Int::<8>, 4i32, Int::<2>]),
+        expected
+    );
+    assert_eq!(
+        idx2crd(f2(45i32), &int_tuple![8i32, Int::<4>, Int::<2>]),
+        expected
+    );
+    // 3 * 3 is 5 over F2 but 9 over the integers.
+    assert!(catch_unwind(|| idx2crd(f2(0i32), &int_tuple![Int::<3>, 3i32, Int::<2>])).is_err());
+    assert!(catch_unwind(|| idx2crd(f2(0i32), &int_tuple![3i32, Int::<3>, Int::<2>])).is_err());
+
+    // At coordinate 3 the carry-less product is 5, so the upper bound is 7.
+    assert_eq!(linear_bounds(Int::<4>, f2(3i32)), Some((0, 7)));
+    assert_eq!(linear_bounds(4i32, f2(Int::<3>)), Some((0, 7)));
+}
+
+#[test]
+fn mixed_f2_inverse_checks_dynamic_residue_against_static_extent() {
+    // For extent 8, residue 1 fits the prefix, 2 exceeds it, and a high bit
+    // overflows the product. Both failures must preserve the partial inverse.
+    for (stride, size) in [(9, 64), (10, 8), (1 << 30, 8)] {
+        let layout = Layout::new(
+            int_tuple![Int::<8>, Int::<8>],
+            tuple![f2(Int::<1>), f2(stride)],
+        );
+        let inverse = right_inverse(layout);
+        assert_eq!(inverse.size(), size);
+        for i in 0..size {
+            assert_eq!(layout(inverse(i)), f2(i));
+        }
+    }
+}
+
+#[test]
+fn mixed_f2_inverse_advances_by_the_dynamic_extent() {
+    for (extent, size) in [(4, 4), (8, 16)] {
+        let layout = Layout::new(
+            int_tuple![extent, Int::<2>],
+            tuple![f2(Int::<1>), f2(Int::<8>)],
+        );
+        let inverse = right_inverse(layout);
+        assert_eq!(inverse.size(), size);
+        for i in 0..size {
+            assert_eq!(layout(inverse(i)), f2(i));
+        }
+    }
 }
 
 #[test]

@@ -53,8 +53,8 @@ use crate::basis::{
     COEFF_IS_STATIC_ZERO, EQ_MODE, EmitBasisTerm, Mode, ModeEnd, SplitModePrefix,
 };
 use crate::f2::{
-    F2, F2_DIV_DISPATCH, F2DivModOp, F2Operand, F2Quotient, F2Remainder, F2Scalar, clmul,
-    clmul_maybe_overflows, f2_divmod,
+    F2, F2_DIV_DISPATCH, F2DivModOp, F2Operand, F2Quotient, F2Remainder, F2Scalar,
+    clmul_maybe_overflows, clmul_maybe_swap, f2_divmod,
 };
 use crate::integer::{
     ArithFloorDivMod, ArithMul, FloorQuotient, FloorRemainder, INCREASE, Int, Integer, Product,
@@ -472,7 +472,12 @@ where
     ) -> (Self::Output, F2<Self::RemScalar>, Self::NextPps) {
         let s_val = shape.size();
         let next_pps = mul(pps, *shape);
-        let f2_prod = clmul(Integer::value(pps), s_val);
+        let f2_prod = clmul_maybe_swap(
+            Integer::value(pps),
+            s_val,
+            Pps::STATIC_VALUE.is_some(),
+            <S as Integer>::STATIC_VALUE.is_some(),
+        );
         assert!(
             f2_prod == Integer::value(next_pps),
             "F2 idx2crd requires carry-less prefix product agreement (F2(pps) * F2(s) == pps * s)"
