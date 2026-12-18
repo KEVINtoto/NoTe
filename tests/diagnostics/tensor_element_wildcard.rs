@@ -1,6 +1,6 @@
-use noodle_cute::layout::Layout;
-use noodle_cute::tensor::Tensor;
-use noodle_cute::{int_tuple, tuple};
+use noodte::layout::Layout;
+use noodte::tensor::Tensor;
+use noodte::{int_tuple, tuple};
 
 fn main() {
     let mut data = [7i32];

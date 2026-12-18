@@ -18,9 +18,9 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::array::{ArrayTuple, ToArray, ToFlatTuple, from_array, to_array, to_int_array};
-//! use noodle_cute::integer::{Int, int};
-//! use noodle_cute::int_tuple;
+//! use noodte::array::{ArrayTuple, ToArray, ToFlatTuple, from_array, to_array, to_int_array};
+//! use noodte::integer::{Int, int};
+//! use noodte::int_tuple;
 //!
 //! // Mixed static/dynamic integer flat tuple -> [int; N]
 //! let mixed = int_tuple![Int::<4>, 8i32, Int::<16>];
@@ -43,8 +43,8 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::array::to_array;
-//! use noodle_cute::int_tuple;
+//! use noodte::array::to_array;
+//! use noodte::int_tuple;
 //!
 //! let _: [i32; 3] = to_array(int_tuple![1i32, 2i32]);
 //! ```
@@ -52,8 +52,8 @@
 //! ```compile_fail,E0271
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::array::to_array;
-//! use noodle_cute::int_tuple;
+//! use noodte::array::to_array;
+//! use noodte::int_tuple;
 //!
 //! let _: [i32; 2] = to_array(int_tuple![(1i32, 2i32)]);
 //! ```

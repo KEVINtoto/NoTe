@@ -18,8 +18,8 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::{int_tuple, mode};
-//! use noodle_cute::tuple::{Flatten, MakeTuple, lift, repeat_like, replace, unflatten_like};
+//! use noodte::{int_tuple, mode};
+//! use noodte::tuple::{Flatten, MakeTuple, lift, repeat_like, replace, unflatten_like};
 //!
 //! let t = int_tuple![1, (2, 3), 4];
 //! let flat = t.flatten();
@@ -57,8 +57,8 @@ use super::{
 ///
 /// ```
 /// # #![feature(const_trait_impl, const_ops, const_cmp)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tuple::{Nil, Til, Wrap};
+/// use noodte::integer::Int;
+/// use noodte::tuple::{Nil, Til, Wrap};
 ///
 /// const WRAPPED: Til<Int<3>, Nil> = Int::<3>.wrap();
 /// assert_eq!(WRAPPED, Til::new(Int::<3>, Nil));
@@ -105,8 +105,8 @@ const impl<H: [const] Item, T: [const] Tuple> Wrap for Til<H, T> {
 ///
 /// ```
 /// # #![feature(const_trait_impl, const_ops, const_cmp)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tuple::{Nil, Til, Unwrap};
+/// use noodte::integer::Int;
+/// use noodte::tuple::{Nil, Til, Unwrap};
 ///
 /// const UNWRAPPED: Int<3> = Til::new(Til::new(Int::<3>, Nil), Nil).unwrap();
 /// assert_eq!(UNWRAPPED, Int::<3>);
@@ -161,8 +161,8 @@ const impl<H: [const] Item, TH: [const] Item, TT: [const] Tuple> Unwrap for Til<
 ///
 /// ```
 /// # #![feature(const_trait_impl, const_ops, const_cmp)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tuple::{Append, Nil, Til};
+/// use noodte::integer::Int;
+/// use noodte::tuple::{Append, Nil, Til};
 ///
 /// const APPENDED: Til<i32, Til<Int<2>, Nil>> =
 ///     Til::new(1i32, Nil).append(Til::new(Int::<2>, Nil));
@@ -181,19 +181,19 @@ const impl<H: [const] Item, TH: [const] Item, TT: [const] Tuple> Unwrap for Til<
 /// An integer right operand fails the tuple bound (including when appending to `Nil`).
 ///
 /// ```compile_fail,E0277
-/// use noodle_cute::tuple::{Append, Nil, Til};
+/// use noodte::tuple::{Append, Nil, Til};
 /// let _ = Til::new(1i32, Nil).append(2i32);
 /// ```
 ///
 /// ```compile_fail,E0277
-/// use noodle_cute::tuple::{Append, Nil};
+/// use noodte::tuple::{Append, Nil};
 /// let _ = Nil.append(2i32);
 /// ```
 ///
 /// A native Rust pair also fails the tuple bound.
 ///
 /// ```compile_fail,E0277
-/// use noodle_cute::tuple::{Append, Nil};
+/// use noodte::tuple::{Append, Nil};
 /// let _ = Nil.append((1i32, 2i32));
 /// ```
 pub const trait Append<R: [const] Tuple>: [const] Tuple {
@@ -232,8 +232,8 @@ where
 ///
 /// ```
 /// # #![feature(const_trait_impl, const_ops, const_cmp)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tuple::{Nil, Prepend, Til};
+/// use noodte::integer::Int;
+/// use noodte::tuple::{Nil, Prepend, Til};
 ///
 /// const PREPENDED: Til<i32, Til<Int<2>, Nil>> =
 ///     Til::new(Int::<2>, Nil).prepend(1i32);
@@ -248,14 +248,14 @@ where
 /// Calling `prepend` on a scalar leaf fails the tuple bound.
 ///
 /// ```compile_fail,E0599
-/// use noodle_cute::tuple::Prepend;
+/// use noodte::tuple::Prepend;
 /// let _ = 1i32.prepend(0i32);
 /// ```
 ///
 /// A native Rust pair fails the `Item` bound on `R`.
 ///
 /// ```compile_fail,E0277
-/// use noodle_cute::tuple::{Nil, Prepend};
+/// use noodte::tuple::{Nil, Prepend};
 /// let _ = Nil.prepend((1i32, 2i32));
 /// ```
 pub const trait Prepend<R: [const] Item>: [const] Tuple {
@@ -315,8 +315,8 @@ where
 ///
 /// ```
 /// # #![feature(const_trait_impl, const_ops, const_cmp)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tuple::{Flatten, Nil, Til};
+/// use noodte::integer::Int;
+/// use noodte::tuple::{Flatten, Nil, Til};
 ///
 /// const FLAT: Til<Int<1>, Til<i32, Nil>> =
 ///     Til::new(
@@ -820,9 +820,9 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tuple::group;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::tuple::group;
 ///
 /// let t = int_tuple![Int::<1>, Int::<2>, Int::<3>, Int::<4>];
 /// assert_eq!(group::<1, 3, _>(&t), int_tuple![Int::<1>, (Int::<2>, Int::<3>), Int::<4>]);
@@ -834,9 +834,9 @@ where
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tuple::group;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::tuple::group;
 /// let t = int_tuple![Int::<1>, Int::<2>];
 /// let _ = group::<2, 1, _>(&t);
 /// ```
@@ -844,9 +844,9 @@ where
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tuple::group;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::tuple::group;
 /// let t = int_tuple![Int::<1>, Int::<2>];
 /// let _ = group::<0, 3, _>(&t);
 /// ```
@@ -929,9 +929,9 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tuple::zip2;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::tuple::zip2;
 ///
 /// let t = int_tuple![(Int::<1>, Int::<2>), (Int::<3>, Int::<4>)];
 /// assert_eq!(zip2(t), int_tuple![(Int::<1>, Int::<3>), (Int::<2>, Int::<4>)]);
@@ -983,9 +983,9 @@ pub const fn zip2<T: [const] Zip2>(t: T) -> T::Output {
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tuple::pad_modes;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::tuple::pad_modes;
 ///
 /// let a = int_tuple![Int::<2>];
 /// let target = int_tuple![Int::<1>, Int::<1>, Int::<1>];
@@ -1061,9 +1061,9 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tuple::repeat_modes;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::tuple::repeat_modes;
 ///
 /// let s = int_tuple![Int::<2>, (Int::<3>, Int::<4>)];
 /// assert_eq!(repeat_modes(Int::<1>, &s), int_tuple![Int::<1>, Int::<1>]);

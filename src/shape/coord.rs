@@ -23,8 +23,8 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::shape::{crd2idx, idx2crd, in_bounds};
+//! use noodte::int_tuple;
+//! use noodte::shape::{crd2idx, idx2crd, in_bounds};
 //!
 //! let s = int_tuple![3i32, (2i32, 4i32)];
 //! let crd = int_tuple![1i32, (0i32, 1i32)];
@@ -93,8 +93,8 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::shape::CoordToIndex;
+/// use noodte::int_tuple;
+/// use noodte::shape::CoordToIndex;
 ///
 /// let s = int_tuple![3i32, 4i32];
 /// let crd = int_tuple![1i32, 2i32];
@@ -201,8 +201,8 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::shape::coord_to_index;
+/// use noodte::int_tuple;
+/// use noodte::shape::coord_to_index;
 ///
 /// let s = int_tuple![3i32, 4i32];
 /// let crd = int_tuple![1i32, 2i32];
@@ -222,8 +222,8 @@ pub const fn coord_to_index<C: [const] CoordToIndex<S>, S: Shape>(
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::shape::crd2idx;
+/// use noodte::int_tuple;
+/// use noodte::shape::crd2idx;
 ///
 /// let s = int_tuple![3i32, (2i32, 3i32)];
 /// let crd = int_tuple![1i32, (0i32, 1i32)];
@@ -246,8 +246,8 @@ pub const fn crd2idx<C: [const] CoordToIndex<S>, S: Shape>(coord: C, shape: &S) 
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::shape::IndexToCoord;
+/// use noodte::int_tuple;
+/// use noodte::shape::IndexToCoord;
 ///
 /// let s = int_tuple![3i32, 4i32];
 /// // 7 % 3 = 1, 7 / 3 = 2 -> (1, 2)
@@ -593,8 +593,8 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::shape::index_to_coord;
+/// use noodte::int_tuple;
+/// use noodte::shape::index_to_coord;
 ///
 /// let s = int_tuple![3i32, 4i32];
 /// assert_eq!(index_to_coord(7i32, &s), int_tuple![1i32, 2i32]);
@@ -613,8 +613,8 @@ pub const fn index_to_coord<I: [const] IndexToCoord<S>, S: Shape>(
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::shape::idx2crd;
+/// use noodte::int_tuple;
+/// use noodte::shape::idx2crd;
 ///
 /// let s = int_tuple![3i32, (2i32, 3i32)];
 /// assert_eq!(idx2crd(7i32, &s), int_tuple![1i32, (0i32, 1i32)]);
@@ -625,10 +625,10 @@ pub const fn index_to_coord<I: [const] IndexToCoord<S>, S: Shape>(
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::f2::f2;
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::shape::idx2crd;
+/// use noodte::f2::f2;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::shape::idx2crd;
 ///
 /// let _ = idx2crd(f2(Int::<0b10110>), &int_tuple![Int::<3>, Int::<3>, Int::<3>]);
 /// ```
@@ -1201,9 +1201,9 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::shape::crd2crd;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::shape::crd2crd;
 ///
 /// let src = int_tuple![Int::<2>, Int::<6>];
 /// let dst = int_tuple![Int::<2>, (Int::<2>, Int::<3>)];
@@ -1311,9 +1311,9 @@ pub const fn crd2crd<C: [const] Crd2Crd<S, D>, S: Shape, D: Shape>(
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::shape::elem_less;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::shape::elem_less;
 ///
 /// let extent = int_tuple![Int::<4>, (Int::<2>, 3i32)];
 /// assert!(elem_less(&int_tuple![3i32, (1i32, 2i32)], &extent));
@@ -1438,15 +1438,15 @@ const impl<S: [const] row_major::Decompose> RowMajorIdx2Crd for S {
 /// static zero extent fails at compile time.
 ///
 /// ```compile_fail,E0308
-/// use noodle_cute::shape::row_major_idx2crd;
+/// use noodte::shape::row_major_idx2crd;
 /// let _ = row_major_idx2crd(-1i32, &4i32);
 /// ```
 ///
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::shape::row_major_idx2crd;
+/// use noodte::integer::Int;
+/// use noodte::shape::row_major_idx2crd;
 /// let _ = row_major_idx2crd(0u32, &Int::<0>);
 /// ```
 #[track_caller]

@@ -15,12 +15,12 @@
 )]
 #![allow(incomplete_features)]
 
-use noodle_cute::algorithm::im2col::{Im2ColOptions, im2col_padded_with};
-use noodle_cute::algorithm::reference::gemm;
-use noodle_cute::integer::Int;
-use noodle_cute::layout::{Layout, make_ordered_layout};
-use noodle_cute::tensor::make_tensor;
-use noodle_cute::{einfold, einsum, int_tuple};
+use noodte::algorithm::im2col::{Im2ColOptions, im2col_padded_with};
+use noodte::algorithm::reference::gemm;
+use noodte::integer::Int;
+use noodte::layout::{Layout, make_ordered_layout};
+use noodte::tensor::make_tensor;
+use noodte::{einfold, einsum, int_tuple};
 
 fn main() {
     println!("=== 1. Rank-2 BLAS GEMM (NT col-major vs TN row-major) ===");

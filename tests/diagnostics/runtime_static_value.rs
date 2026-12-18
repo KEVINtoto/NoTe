@@ -7,7 +7,7 @@
 )]
 #![allow(incomplete_features)]
 
-use noodle_cute::static_value;
+use noodte::static_value;
 
 fn main() {
     let _ = static_value::<i32>();

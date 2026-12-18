@@ -6,10 +6,10 @@
 )]
 #![allow(incomplete_features)]
 
-use noodle_cute::f2::f2;
-use noodle_cute::layout::Layout;
-use noodle_cute::tensor::Tensor;
-use noodle_cute::{e, int_tuple, tuple};
+use noodte::f2::f2;
+use noodte::layout::Layout;
+use noodte::tensor::Tensor;
+use noodte::{e, int_tuple, tuple};
 
 #[path = "../tools/mod.rs"]
 mod visualization;

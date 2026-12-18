@@ -25,12 +25,12 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::{
+//! use noodte::algebra::{
 //!     make_fragment_like, max_common_layout, max_common_vector, tile_to_shape,
 //! };
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let col = Layout::from_shape(int_tuple![Int::<4>, Int::<8>]);
 //! let row = Layout::from_shape_right(int_tuple![Int::<4>, Int::<8>]);
@@ -485,10 +485,10 @@ type RepeatLayout<S, T> =
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::algebra::tile_to_shape;
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
+/// use noodte::algebra::tile_to_shape;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
 ///
 /// let atom = Layout::from_shape(int_tuple![Int::<4>, Int::<4>]);
 /// let _ = tile_to_shape(atom, int_tuple![Int::<10>, Int::<8>]);

@@ -14,9 +14,9 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::shape::{common_coarsening, common_refinement, compatible};
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::shape::{common_coarsening, common_refinement, compatible};
 //!
 //! let a = int_tuple![4i32, (3i32, 5i32)];
 //! let b = int_tuple![(2i32, 2i32), 15i32];
@@ -52,8 +52,8 @@ use super::{Shape, ShapeScalar, ShapeTuple, ValidShapeExtent};
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::shape::Compatible;
+/// use noodte::int_tuple;
+/// use noodte::shape::Compatible;
 ///
 /// // Integer coarsens matching tuple:
 /// assert!(30i32.compatible(&int_tuple![2i32, 15i32]));
@@ -115,9 +115,9 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::shape::compatible;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::shape::compatible;
 ///
 /// assert!(compatible(&30i32, &int_tuple![2i32, 15i32]));
 /// assert!(compatible(

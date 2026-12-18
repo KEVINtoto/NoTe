@@ -18,7 +18,7 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::{basis::BasisCombination, e, integer::Int};
+//! use noodte::{basis::BasisCombination, e, integer::Int};
 //!
 //! assert_eq!(Int::<2> * e![0] + Int::<3> * e![1] - Int::<2> * e![0], Int::<3> * e![1]);
 //! assert_eq!(Int::<0> * (5i32 * e![1]), BasisCombination::zero());
@@ -375,7 +375,7 @@ where
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::e;
+/// use noodte::e;
 /// let _ = e![0] + e![0, 1];
 /// ```
 ///
@@ -384,7 +384,7 @@ where
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::e;
+/// use noodte::e;
 /// let _ = e![0] + 1i32;
 /// ```
 pub const trait BasisAdd<R>: [const] IntoBasisCombination {
@@ -448,7 +448,7 @@ where
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{e, integer::Int};
+/// use noodte::{e, integer::Int};
 /// let _ = -(Int::<-2_147_483_648> * e![0]);
 /// ```
 pub const trait BasisNeg: [const] IntoBasisCombination {
@@ -702,7 +702,7 @@ where
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::e;
+/// use noodte::e;
 /// let _ = e![0] * e![1];
 /// ```
 pub const trait BasisMul<R: Copy>: Copy {

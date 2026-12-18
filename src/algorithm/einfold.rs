@@ -22,9 +22,9 @@
 //! ```
 //! # #![feature(min_adt_const_params, min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::{einfold, int_tuple};
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::{einfold, int_tuple};
 //!
 //! let layout = Layout::from_shape(int_tuple![(Int::<12>, Int::<4>), Int::<42>, Int::<5>, Int::<7>]);
 //! assert_eq!(
@@ -52,9 +52,9 @@
 //! ```compile_fail,E0080
 //! # #![feature(min_adt_const_params, min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::{einfold, int_tuple};
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::{einfold, int_tuple};
 //!
 //! let l = Layout::from_shape(int_tuple![Int::<2>, Int::<3>]);
 //! let _ = einfold!("ij -> ik", l);
@@ -65,9 +65,9 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_adt_const_params, min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::{einfold, int_tuple};
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::{einfold, int_tuple};
 //!
 //! let l = Layout::from_shape(int_tuple![Int::<2>, Int::<3>]);
 //! let _ = einfold!("(ij)k -> ijk", l);
@@ -78,9 +78,9 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_adt_const_params, min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::einfold;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::einfold;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let l = Layout::new(Int::<4>, Int::<5>);
 //! let _ = einfold!("(i) -> i", l);
@@ -91,9 +91,9 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_adt_const_params, min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::{einfold, int_tuple, tuple};
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::{einfold, int_tuple, tuple};
 //!
 //! let tiler = tuple![Layout::from_shape(int_tuple![Int::<2>, Int::<3>]), Layout::from_shape(Int::<5>)];
 //! let _ = einfold!("(ab)c -> abc", tiler);
@@ -1299,9 +1299,9 @@ where
 /// ```
 /// # #![feature(min_adt_const_params, min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::{einfold, int_tuple};
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::{einfold, int_tuple};
 ///
 /// let a = Layout::new(int_tuple![Int::<2>, Int::<3>], int_tuple![Int::<1>, Int::<2>]);
 /// assert_eq!(

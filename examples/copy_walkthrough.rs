@@ -14,15 +14,13 @@
 )]
 #![allow(incomplete_features)]
 
-use noodle_cute::algebra::{
-    coalesce, greatest_common_domain, logical_divide, nullspace, right_inverse,
-};
-use noodle_cute::algorithm::copy::{copy, copy_plan};
-use noodle_cute::algorithm::reference::copy as copy_ref;
-use noodle_cute::integer::Int;
-use noodle_cute::layout::Layout;
-use noodle_cute::tensor::{ImplicitAccessor, Tensor, make_tensor};
-use noodle_cute::{int_tuple, tuple};
+use noodte::algebra::{coalesce, greatest_common_domain, logical_divide, nullspace, right_inverse};
+use noodte::algorithm::copy::{copy, copy_plan};
+use noodte::algorithm::reference::copy as copy_ref;
+use noodte::integer::Int;
+use noodte::layout::Layout;
+use noodte::tensor::{ImplicitAccessor, Tensor, make_tensor};
+use noodte::{int_tuple, tuple};
 
 macro_rules! show_stage3 {
     ($label:expr, $src:expr, $dst:expr) => {{

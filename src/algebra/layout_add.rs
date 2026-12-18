@@ -39,10 +39,10 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::layout_add::{layout_add, layout_add_with_profile};
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::int_tuple;
+//! use noodte::algebra::layout_add::{layout_add, layout_add_with_profile};
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::int_tuple;
 //!
 //! let a = Layout::new(int_tuple![Int::<4>, Int::<3>], int_tuple![Int::<1>, Int::<4>]);
 //! let b = Layout::new(int_tuple![Int::<4>, Int::<3>], int_tuple![Int::<3>, Int::<1>]);
@@ -78,7 +78,7 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::{algebra::layout_add, f2::f2, integer::Int, layout::Layout, int_tuple, tuple};
+//! use noodte::{algebra::layout_add, f2::f2, integer::Int, layout::Layout, int_tuple, tuple};
 //! let a = Layout::new(Int::<9>, f2(Int::<1>));
 //! let b = Layout::new(int_tuple![Int::<3>, Int::<3>], tuple![f2(Int::<2>), f2(Int::<4>)]);
 //! let _ = layout_add(a, b);
@@ -87,7 +87,7 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::{algebra::layout_add, f2::f2, integer::Int, layout::Layout, int_tuple, tuple};
+//! use noodte::{algebra::layout_add, f2::f2, integer::Int, layout::Layout, int_tuple, tuple};
 //! let a = Layout::new(int_tuple![Int::<3>, Int::<3>], tuple![f2(Int::<2>), f2(Int::<4>)]);
 //! let b = Layout::new(Int::<9>, f2(Int::<1>));
 //! let _ = layout_add(a, b);
@@ -98,9 +98,9 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::layout_add::layout_add;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::algebra::layout_add::layout_add;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let _ = layout_add(Layout::new(Int::<6>, Int::<1>), Layout::new(Int::<8>, Int::<1>));
 //! ```
@@ -110,10 +110,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::layout_add::layout_add;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::int_tuple;
+//! use noodte::algebra::layout_add::layout_add;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::int_tuple;
 //!
 //! let _ = layout_add(
 //!     Layout::new(int_tuple![Int::<5>, Int::<3>], int_tuple![Int::<3>, Int::<1>]),
@@ -126,9 +126,9 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::layout_add::layout_add;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::algebra::layout_add::layout_add;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let _ = layout_add(Layout::new(Int::<4>, Int::<1>), Int::<4>);
 //! ```
@@ -136,10 +136,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::layout_add::layout_add;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::e;
+//! use noodte::algebra::layout_add::layout_add;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::e;
 //!
 //! let _ = layout_add(Layout::new(Int::<8>, e![0]), Layout::new(Int::<8>, Int::<1>));
 //! ```
@@ -149,10 +149,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::layout_add::layout_add_with_profile;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::int_tuple;
+//! use noodte::algebra::layout_add::layout_add_with_profile;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::int_tuple;
 //!
 //! // Short profile (1,) is refused on a rank-3 layout
 //! let a = Layout::new(
@@ -165,10 +165,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::layout_add::layout_add_with_profile;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::int_tuple;
+//! use noodte::algebra::layout_add::layout_add_with_profile;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::int_tuple;
 //!
 //! // Rank-2 profile (1, 1) is refused on a scalar layout
 //! let s = Layout::new(Int::<12>, Int::<1>);
@@ -178,10 +178,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::layout_add::layout_add_with_profile;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::int_tuple;
+//! use noodte::algebra::layout_add::layout_add_with_profile;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::int_tuple;
 //!
 //! // Nested profile ((1, 1), 1) does not coarsen flat (4, 3)
 //! let a = Layout::new(int_tuple![Int::<4>, Int::<3>], int_tuple![Int::<1>, Int::<4>]);

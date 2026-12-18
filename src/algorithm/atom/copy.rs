@@ -21,10 +21,10 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algorithm::atom::{CopyAtom, UniversalCopy, make_tiled_copy};
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::algorithm::atom::{CopyAtom, UniversalCopy, make_tiled_copy};
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! // 32 threads in a 4x8 grid, each copying 4 consecutive rows.
 //! let atom = CopyAtom::<UniversalCopy<f32>, f32>::new();

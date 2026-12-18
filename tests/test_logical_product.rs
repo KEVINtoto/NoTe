@@ -8,16 +8,16 @@
 )]
 #![allow(incomplete_features)]
 
-use noodle_cute::algebra::complement::complement;
-use noodle_cute::algebra::composition::composition;
-use noodle_cute::algebra::logical_product::{
+use noodte::algebra::complement::complement;
+use noodte::algebra::composition::composition;
+use noodte::algebra::logical_product::{
     blocked_product, logical_product, logical_product_at, raked_product,
 };
-use noodle_cute::integer::{Int, int};
-use noodle_cute::layout::{Layout, tiler_to_layout};
-use noodle_cute::shape::compatible;
-use noodle_cute::tuple::{Nil, Til};
-use noodle_cute::{e, int_tuple, make_layout, mode, tuple};
+use noodte::integer::{Int, int};
+use noodte::layout::{Layout, tiler_to_layout};
+use noodte::shape::compatible;
+use noodte::tuple::{Nil, Til};
+use noodte::{e, int_tuple, make_layout, mode, tuple};
 
 macro_rules! postcondition_logical_product {
     ($a:expr, $b:expr $(,)?) => {{

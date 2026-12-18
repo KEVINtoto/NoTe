@@ -12,7 +12,7 @@
 use core::cmp::Ordering;
 use std::panic::catch_unwind;
 
-use noodle_cute::integer::*;
+use noodte::integer::*;
 
 const I32_MIN: int = int::MIN;
 const I32_MAX: int = int::MAX;

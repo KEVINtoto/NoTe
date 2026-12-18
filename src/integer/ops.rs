@@ -27,7 +27,7 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::{Int, ceil_div, floor_divmod, gcd, lcm};
+//! use noodte::integer::{Int, ceil_div, floor_divmod, gcd, lcm};
 //!
 //! const P: Int<6> = Int::<2> * Int::<3>;
 //! assert_eq!(P, Int::<6>);
@@ -100,7 +100,7 @@ const impl<const N: int> core::ops::Neg for Int<N> {
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, neg};
+/// use noodte::integer::{Int, neg};
 ///
 /// assert_eq!(neg(Int::<5>), Int::<-5>);
 /// assert_eq!(-Int::<-5>, Int::<5>);
@@ -110,7 +110,7 @@ const impl<const N: int> core::ops::Neg for Int<N> {
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, neg};
+/// use noodte::integer::{Int, neg};
 /// let _ = neg(Int::<-2_147_483_648>);
 /// ```
 pub const fn neg<I: [const] ArithNeg>(i: I) -> <I as ArithNeg>::Output {
@@ -149,7 +149,7 @@ const impl ArithAbs for int {
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, abs};
+/// use noodte::integer::{Int, abs};
 ///
 /// assert_eq!(abs(Int::<-12>), Int::<12>);
 /// assert_eq!(abs(-12i32), 12i32);
@@ -158,7 +158,7 @@ const impl ArithAbs for int {
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, abs};
+/// use noodte::integer::{Int, abs};
 /// let _ = abs(Int::<-2_147_483_648>);
 /// ```
 pub const fn abs<I: [const] ArithAbs>(i: I) -> I::Output {
@@ -598,7 +598,7 @@ pub type ShiftRResult<A, S> = ArithOpResult<A, S, { ArithOp::ShiftR }>;
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, add};
+/// use noodte::integer::{Int, add};
 ///
 /// assert_eq!(add(Int::<2>, Int::<3>), Int::<5>);
 /// assert_eq!(add(Int::<2>, 3i32), 5i32);
@@ -609,7 +609,7 @@ pub type ShiftRResult<A, S> = ArithOpResult<A, S, { ArithOp::ShiftR }>;
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, add};
+/// use noodte::integer::{Int, add};
 /// let _ = add(Int::<2_147_483_647>, Int::<1>);
 /// ```
 pub const fn add<A, B>(a: A, b: B) -> Sum<A, B>
@@ -627,7 +627,7 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, sub};
+/// use noodte::integer::{Int, sub};
 ///
 /// assert_eq!(sub(Int::<2>, Int::<5>), Int::<-3>);
 /// assert_eq!(sub(2i32, Int::<5>), -3i32);
@@ -638,7 +638,7 @@ where
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, sub};
+/// use noodte::integer::{Int, sub};
 /// let _ = sub(Int::<-2_147_483_648>, Int::<1>);
 /// ```
 pub const fn sub<A, B>(a: A, b: B) -> Difference<A, B>
@@ -659,7 +659,7 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, mul};
+/// use noodte::integer::{Int, mul};
 ///
 /// assert_eq!(mul(Int::<2>, Int::<3>), Int::<6>);
 /// let z: Int<0> = mul(Int::<0>, i32::MIN);
@@ -683,7 +683,7 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, div};
+/// use noodte::integer::{Int, div};
 ///
 /// assert_eq!(div(Int::<-7>, Int::<3>), Int::<-2>);
 /// assert_eq!(div(-7i32, Int::<3>), -2i32);
@@ -697,14 +697,14 @@ where
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, div};
+/// use noodte::integer::{Int, div};
 /// let _ = div(10i32, Int::<0>);
 /// ```
 ///
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
+/// use noodte::integer::Int;
 /// let _ = 10i32 / Int::<0>;
 /// ```
 pub const fn div<A, B>(a: A, b: B) -> Quotient<A, B>
@@ -726,7 +726,7 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, rem};
+/// use noodte::integer::{Int, rem};
 ///
 /// assert_eq!(rem(Int::<-7>, Int::<3>), Int::<-1>);
 /// assert_eq!(rem(-7i32, Int::<3>), -1i32);
@@ -741,14 +741,14 @@ where
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, rem};
+/// use noodte::integer::{Int, rem};
 /// let _ = rem(10i32, Int::<0>);
 /// ```
 ///
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
+/// use noodte::integer::Int;
 /// let _ = 10i32 % Int::<0>;
 /// ```
 pub const fn rem<A, B>(a: A, b: B) -> Remainder<A, B>
@@ -768,7 +768,7 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, ceil_div};
+/// use noodte::integer::{Int, ceil_div};
 ///
 /// assert_eq!(ceil_div(Int::<7>, Int::<3>), Int::<3>);
 /// assert_eq!(ceil_div(Int::<-7>, Int::<3>), Int::<-2>);
@@ -780,7 +780,7 @@ where
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, ceil_div};
+/// use noodte::integer::{Int, ceil_div};
 /// let _ = ceil_div(5i32, Int::<0>);
 /// ```
 pub const fn ceil_div<A, B>(a: A, b: B) -> CeilQuotient<A, B>
@@ -801,7 +801,7 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, floor_div};
+/// use noodte::integer::{Int, floor_div};
 ///
 /// assert_eq!(floor_div(Int::<-7>, Int::<3>), Int::<-3>);
 /// assert_eq!(floor_div(-7i32, Int::<-3>), 2i32);
@@ -814,7 +814,7 @@ where
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, floor_div};
+/// use noodte::integer::{Int, floor_div};
 /// let _ = floor_div(5i32, Int::<0>);
 /// ```
 pub const fn floor_div<A, B>(a: A, b: B) -> FloorQuotient<A, B>
@@ -836,7 +836,7 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, floor_rem};
+/// use noodte::integer::{Int, floor_rem};
 ///
 /// assert_eq!(floor_rem(Int::<-7>, Int::<3>), Int::<2>);
 /// assert_eq!(floor_rem(-7i32, Int::<-3>), -1i32);
@@ -850,7 +850,7 @@ where
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, floor_rem};
+/// use noodte::integer::{Int, floor_rem};
 /// let _ = floor_rem(5i32, Int::<0>);
 /// ```
 pub const fn floor_rem<A, B>(a: A, b: B) -> FloorRemainder<A, B>
@@ -872,7 +872,7 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, floor_divmod};
+/// use noodte::integer::{Int, floor_divmod};
 ///
 /// assert_eq!(floor_divmod(Int::<-7>, Int::<3>), (Int::<-3>, Int::<2>));
 /// assert_eq!(floor_divmod(-7i32, Int::<-3>), (2i32, -1i32));
@@ -885,7 +885,7 @@ where
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, floor_divmod};
+/// use noodte::integer::{Int, floor_divmod};
 /// let _ = floor_divmod(5i32, Int::<0>);
 /// ```
 pub const fn floor_divmod<A, B>(a: A, b: B) -> (FloorQuotient<A, B>, FloorRemainder<A, B>)
@@ -905,7 +905,7 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, gcd};
+/// use noodte::integer::{Int, gcd};
 ///
 /// assert_eq!(gcd(Int::<-12>, Int::<18>), Int::<6>);
 /// assert_eq!(gcd(12i32, Int::<-18>), 6i32);
@@ -918,7 +918,7 @@ where
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, gcd};
+/// use noodte::integer::{Int, gcd};
 /// let _ = gcd(Int::<-2_147_483_648>, Int::<0>);
 /// ```
 pub const fn gcd<A, B>(a: A, b: B) -> Gcd<A, B>
@@ -938,7 +938,7 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, lcm};
+/// use noodte::integer::{Int, lcm};
 ///
 /// assert_eq!(lcm(Int::<4>, Int::<-6>), Int::<12>);
 /// assert_eq!(lcm(-4i32, Int::<6>), 12i32);
@@ -951,7 +951,7 @@ where
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, lcm};
+/// use noodte::integer::{Int, lcm};
 /// let _ = lcm(Int::<65536>, Int::<65537>);
 /// ```
 pub const fn lcm<A, B>(a: A, b: B) -> Lcm<A, B>
@@ -1002,7 +1002,7 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, shiftl};
+/// use noodte::integer::{Int, shiftl};
 ///
 /// assert_eq!(shiftl(Int::<0b1000>, Int::<2>), Int::<0b100000>);
 /// assert_eq!(shiftl(Int::<0b1000>, Int::<-2>), Int::<0b10>);
@@ -1013,7 +1013,7 @@ where
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, shiftl};
+/// use noodte::integer::{Int, shiftl};
 /// let _ = shiftl(Int::<1>, Int::<31>);
 /// ```
 pub const fn shiftl<A, S>(a: A, s: S) -> ShiftLResult<A, S>
@@ -1034,7 +1034,7 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, shiftr};
+/// use noodte::integer::{Int, shiftr};
 ///
 /// assert_eq!(shiftr(Int::<0b1000>, Int::<2>), Int::<0b10>);
 /// assert_eq!(shiftr(Int::<0b1000>, Int::<-2>), Int::<0b100000>);
@@ -1045,7 +1045,7 @@ where
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, shiftr};
+/// use noodte::integer::{Int, shiftr};
 /// let _ = shiftr(Int::<1>, Int::<-31>);
 /// ```
 pub const fn shiftr<A, S>(a: A, s: S) -> ShiftRResult<A, S>

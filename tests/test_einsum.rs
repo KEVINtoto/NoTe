@@ -10,14 +10,14 @@
 use std::collections::BTreeMap;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use noodle_cute::algorithm::einsum::{EinsumSpec, OperandFold, fold_operand, parse_einsum};
-use noodle_cute::integer::{Int, int};
-use noodle_cute::layout::Layout;
-use noodle_cute::shape::Shape;
-use noodle_cute::stride::Stride;
-use noodle_cute::tensor::{Tensor, TensorIndex, TensorSet, make_tensor};
-use noodle_cute::tuple::Nil;
-use noodle_cute::{einsum, int_tuple};
+use noodte::algorithm::einsum::{EinsumSpec, OperandFold, fold_operand, parse_einsum};
+use noodte::integer::{Int, int};
+use noodte::layout::Layout;
+use noodte::shape::Shape;
+use noodte::stride::Stride;
+use noodte::tensor::{Tensor, TensorIndex, TensorSet, make_tensor};
+use noodte::tuple::Nil;
+use noodte::{einsum, int_tuple};
 
 /// Converts a multi-index into a 1D colexicographical linear index for flat `shape`.
 fn colex_index(coord: &[usize], shape: &[usize]) -> int {
@@ -482,7 +482,7 @@ fn test_einsum_const_fold() {
         const SPEC: EinsumSpec = parse_einsum("stupr,qtru->stqp");
         const FOLD_A: OperandFold = SPEC.a_fold;
         let a = Tensor::new(
-            noodle_cute::tensor::ImplicitAccessor::new(Int::<0>),
+            noodte::tensor::ImplicitAccessor::new(Int::<0>),
             Layout::from_shape(int_tuple![Int::<2>, Int::<3>, Int::<2>, Int::<4>, Int::<5>]),
         );
         let a3 = fold_operand::<FOLD_A, _>(a);

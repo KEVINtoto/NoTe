@@ -12,12 +12,12 @@ use std::error::Error;
 use std::io::{self, Write};
 use std::path::PathBuf;
 
-use noodle_cute::algorithm::atom::{CopyAtom, UniversalCopy, make_tiled_copy};
-use noodle_cute::f2::f2;
-use noodle_cute::integer::{Int, int};
-use noodle_cute::layout::Layout;
-use noodle_cute::tensor::Tensor;
-use noodle_cute::{int_tuple, tuple};
+use noodte::algorithm::atom::{CopyAtom, UniversalCopy, make_tiled_copy};
+use noodte::f2::f2;
+use noodte::integer::{Int, int};
+use noodte::layout::Layout;
+use noodte::tensor::Tensor;
+use noodte::{int_tuple, tuple};
 
 #[allow(dead_code, unused_imports)]
 #[path = "../tools/mod.rs"]

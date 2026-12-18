@@ -15,8 +15,8 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::{int_tuple, integer::Int};
-//! use noodle_cute::tuple::{product_each, product_like, tuple_product};
+//! use noodte::{int_tuple, integer::Int};
+//! use noodte::tuple::{product_each, product_like, tuple_product};
 //!
 //! let shape = int_tuple![(Int::<2>, (Int::<3>, Int::<4>)), Int::<5>];
 //! assert_eq!(tuple_product(&shape), Int::<120>);

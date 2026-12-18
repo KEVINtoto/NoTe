@@ -27,9 +27,9 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algorithm::{copy, fill};
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::tensor::make_owned_tensor;
+//! use noodte::algorithm::{copy, fill};
+//! use noodte::integer::Int;
+//! use noodte::tensor::make_owned_tensor;
 //!
 //! let mut src = make_owned_tensor::<i32, _>(Int::<4>);
 //! let mut dst = make_owned_tensor::<i32, _>(Int::<4>);

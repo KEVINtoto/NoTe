@@ -7,9 +7,9 @@
 )]
 #![allow(incomplete_features)]
 
-use noodle_cute::algebra::composition;
-use noodle_cute::integer::Int;
-use noodle_cute::layout::Layout;
+use noodte::algebra::composition;
+use noodte::integer::Int;
+use noodte::layout::Layout;
 
 fn main() {
     let _ = composition(Layout::new(Int::<4>, Int::<1>), ());

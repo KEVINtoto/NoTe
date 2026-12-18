@@ -7,16 +7,16 @@
 )]
 #![allow(incomplete_features)]
 
-use noodle_cute::algebra::{composition, logical_divide};
-use noodle_cute::algorithm::atom::{
+use noodte::algebra::{composition, logical_divide};
+use noodte::algorithm::atom::{
     CopyAtom, MmaAtom, UniversalCopy, UniversalFma, make_tiled_copy, make_tiled_copy_c,
     make_tiled_mma,
 };
-use noodle_cute::algorithm::{copy_with, gemm_fma};
-use noodle_cute::int_tuple;
-use noodle_cute::integer::Int;
-use noodle_cute::layout::Layout;
-use noodle_cute::tensor::{make_owned_tensor, make_tensor};
+use noodte::algorithm::{copy_with, gemm_fma};
+use noodte::int_tuple;
+use noodte::integer::Int;
+use noodte::layout::Layout;
+use noodte::tensor::{make_owned_tensor, make_tensor};
 
 fn main() {
     let l = Layout::from_shape(int_tuple![Int::<4>, Int::<4>]);

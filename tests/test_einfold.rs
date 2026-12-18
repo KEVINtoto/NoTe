@@ -9,13 +9,13 @@
 
 use std::panic::catch_unwind;
 
-use noodle_cute::algorithm::einfold::{ModeToken, parse_einfold};
-use noodle_cute::f2::f2;
-use noodle_cute::integer::{Int, int};
-use noodle_cute::layout::{Layout, is_layout};
-use noodle_cute::tensor::{ImplicitAccessor, Tensor, is_tensor, make_tensor};
-use noodle_cute::tuple::{Item, LeafProfile};
-use noodle_cute::{e, einfold, int_tuple, tuple};
+use noodte::algorithm::einfold::{ModeToken, parse_einfold};
+use noodte::f2::f2;
+use noodte::integer::{Int, int};
+use noodte::layout::{Layout, is_layout};
+use noodte::tensor::{ImplicitAccessor, Tensor, is_tensor, make_tensor};
+use noodte::tuple::{Item, LeafProfile};
+use noodte::{e, einfold, int_tuple, tuple};
 
 /// Folds `source` as a Layout, as a Tensor (preserving accessor), as its Shape, and as its Stride.
 macro_rules! check_einfold {
@@ -647,10 +647,8 @@ fn test_einfold_parse_spec_structure() {
     assert_eq!(s3.num_leaves, 4);
 
     // Const evaluation check
-    type FoldedShape =
-        noodle_cute::tuple::Til<Int<3>, noodle_cute::tuple::Til<Int<2>, noodle_cute::tuple::Nil>>;
-    type FoldedStride =
-        noodle_cute::tuple::Til<Int<2>, noodle_cute::tuple::Til<Int<1>, noodle_cute::tuple::Nil>>;
+    type FoldedShape = noodte::tuple::Til<Int<3>, noodte::tuple::Til<Int<2>, noodte::tuple::Nil>>;
+    type FoldedStride = noodte::tuple::Til<Int<2>, noodte::tuple::Til<Int<1>, noodte::tuple::Nil>>;
     const FOLDED: Layout<FoldedShape, FoldedStride> = einfold!(
         "ij -> ji",
         Layout::new(

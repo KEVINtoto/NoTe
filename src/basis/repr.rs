@@ -19,7 +19,7 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::{basis::{is_basis, proj, unit}, e, int_tuple};
+//! use noodte::{basis::{is_basis, proj, unit}, e, int_tuple};
 //!
 //! assert!(is_basis(5i32 * e![1, 0]));
 //! assert!(!is_basis(e![0] + e![1]));
@@ -216,7 +216,7 @@ where
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{basis::proj, e, tuple};
+/// use noodte::{basis::proj, e, tuple};
 /// let _ = proj(tuple![1i32, 2i32], e![0] + e![1]);
 /// ```
 pub const fn proj<X, B>(x: X, _: B) -> <X as ProjectByPath<B::Path>>::Output
@@ -234,7 +234,7 @@ where
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{basis::unit, e};
+/// use noodte::{basis::unit, e};
 /// let _ = unit(e![0] + e![1]);
 /// ```
 pub const fn unit<B: [const] SingleBasis>(basis: B) -> B::Unit {

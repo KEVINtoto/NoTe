@@ -7,9 +7,9 @@
 )]
 #![allow(incomplete_features)]
 
-use noodle_cute::integer::Int;
-use noodle_cute::layout::Layout;
-use noodle_cute::tensor::make_owned_tensor;
+use noodte::integer::Int;
+use noodte::layout::Layout;
+use noodte::tensor::make_owned_tensor;
 
 fn main() {
     let _ = make_owned_tensor::<i32, _>(Layout::new(Int::<4>, Int::<-1>));

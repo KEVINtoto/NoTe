@@ -34,8 +34,8 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::tensor::{
+//! use noodte::integer::Int;
+//! use noodte::tensor::{
 //!     Accessor, CellAccessor, ImplicitAccessor, MutableAccessor, SliceAccessor, TransformAccessor,
 //! };
 //!
@@ -1038,10 +1038,10 @@ impl<A: Display, F: Debug> Display for TransformAccessor<A, F> {
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::tensor::{Accessor, OutOfBoundsAccessor, make_tensor};
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::tensor::{Accessor, OutOfBoundsAccessor, make_tensor};
 ///
 /// let mut buf = [0.0f64; 4];
 /// let mut t = make_tensor(
@@ -1061,9 +1061,9 @@ impl<A: Display, F: Debug> Display for TransformAccessor<A, F> {
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::tensor::{OutOfBoundsAccessor, Tensor, make_tensor};
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::tensor::{OutOfBoundsAccessor, Tensor, make_tensor};
 ///
 /// let mut buf = [0i32; 4];
 /// let base = make_tensor(&mut buf, Int::<4>);

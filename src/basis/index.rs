@@ -14,7 +14,7 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::{basis_tuple, integer::Int, walk_mode};
+//! use noodte::{basis_tuple, integer::Int, walk_mode};
 //!
 //! let c = basis_tuple![1i32, (2i32, 3i32), 4i32];
 //! assert_eq!(c.get::<0>(), 1i32);
@@ -48,7 +48,7 @@ use super::{
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::basis::BASIS_NORMALIZED_INDEX;
+/// use noodte::basis::BASIS_NORMALIZED_INDEX;
 ///
 /// assert_eq!(BASIS_NORMALIZED_INDEX::<0, -1>, 0);
 /// assert_eq!(BASIS_NORMALIZED_INDEX::<-1, 2>, 2);
@@ -58,7 +58,7 @@ use super::{
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::basis::BASIS_NORMALIZED_INDEX;
+/// use noodte::basis::BASIS_NORMALIZED_INDEX;
 /// const INVALID: i32 = BASIS_NORMALIZED_INDEX::<-1, -1>;
 /// ```
 pub const BASIS_NORMALIZED_INDEX<const I: int, const MAX_MODE: int>: int = {

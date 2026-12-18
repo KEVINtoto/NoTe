@@ -29,9 +29,9 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::tensor::{local_tile, make_tensor};
-//! use noodle_cute::{int_tuple, tuple};
+//! use noodte::integer::Int;
+//! use noodte::tensor::{local_tile, make_tensor};
+//! use noodte::{int_tuple, tuple};
 //!
 //! let mut buf = [0i32; 16];
 //! let mut t = make_tensor(&mut buf, int_tuple![Int::<4>, Int::<4>]);
@@ -757,9 +757,9 @@ pub type DomainOffsetOutput<A, S, D, C> = Tensor<
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tensor::{domain_offset, make_tensor};
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::tensor::{domain_offset, make_tensor};
 ///
 /// let data: [i32; 12] = core::array::from_fn(|i| i as i32);
 /// let t = make_tensor(&data, int_tuple![Int::<3>, Int::<4>]);
@@ -774,9 +774,9 @@ pub type DomainOffsetOutput<A, S, D, C> = Tensor<
 /// ```compile_fail,E0271
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tensor::{domain_offset, make_tensor};
-/// use noodle_cute::{int_tuple, tuple};
+/// use noodte::integer::Int;
+/// use noodte::tensor::{domain_offset, make_tensor};
+/// use noodte::{int_tuple, tuple};
 ///
 /// let data = [0i32; 12];
 /// let t = make_tensor(&data, int_tuple![Int::<3>, Int::<4>]);
@@ -869,9 +869,9 @@ pub type LocalPartitionOutput<A, LS, LD, X, TS, TD> =
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tensor::{inner_partition, make_tensor};
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::tensor::{inner_partition, make_tensor};
 ///
 /// let data: [i32; 96] = core::array::from_fn(|i| i as i32);
 /// let t = make_tensor(&data, int_tuple![12i32, 8i32]);
@@ -907,9 +907,9 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tensor::{make_tensor, outer_partition};
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::tensor::{make_tensor, outer_partition};
 ///
 /// let data: [i32; 96] = core::array::from_fn(|i| i as i32);
 /// let t = make_tensor(&data, int_tuple![12i32, 8i32]);
@@ -944,9 +944,9 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tensor::{local_tile_proj, make_tensor};
-/// use noodle_cute::{int_tuple, tuple};
+/// use noodte::integer::Int;
+/// use noodte::tensor::{local_tile_proj, make_tensor};
+/// use noodte::{int_tuple, tuple};
 ///
 /// let a_data = [0f32; 64 * 32];
 /// let a = make_tensor(&a_data, int_tuple![64i32, 32i32]);
@@ -987,10 +987,10 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::tensor::{local_partition, make_tensor};
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::tensor::{local_partition, make_tensor};
 ///
 /// let data: [i32; 16 * 8] = core::array::from_fn(|i| i as i32);
 /// let tile = make_tensor(&data, int_tuple![Int::<16>, Int::<8>]);
@@ -1086,10 +1086,10 @@ pub type LocalTileOutput<A, TS, TD, C> =
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::basis::as_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tensor::{identity_tensor, local_tile};
-/// use noodle_cute::{int_tuple, tuple};
+/// use noodte::basis::as_tuple;
+/// use noodte::integer::Int;
+/// use noodte::tensor::{identity_tensor, local_tile};
+/// use noodte::{int_tuple, tuple};
 ///
 /// let id = identity_tensor(int_tuple![Int::<8>, Int::<12>]);
 /// let tile = local_tile(id, int_tuple![Int::<4>, Int::<6>], int_tuple![1i32, 1i32]);

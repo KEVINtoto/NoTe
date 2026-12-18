@@ -1,13 +1,13 @@
 #![feature(const_trait_impl)]
 
-use noodle_cute::basis::BasisCombination;
-use noodle_cute::integer::{Int, int};
-use noodle_cute::shape::{
+use noodte::basis::BasisCombination;
+use noodte::integer::{Int, int};
+use noodte::shape::{
     Shape, common_coarsening, common_refinement, compatible, coord_to_index, coordinates, crd2idx,
     has_zero, idx2crd, in_bounds, index_to_coord, size,
 };
-use noodle_cute::tuple::{Nil, Til};
-use noodle_cute::{basis_tuple, e, int_tuple, tuple};
+use noodte::tuple::{Nil, Til};
+use noodte::{basis_tuple, e, int_tuple, tuple};
 
 #[test]
 fn size_works_across_shapes() {
@@ -430,8 +430,8 @@ fn free_functions_size_has_zero_and_crd2idx_mixed_and_basis() {
 #[test]
 fn common_refinement_cases() {
     fn assert_refines<
-        A: noodle_cute::shape::Compatible<B> + noodle_cute::shape::Shape,
-        B: noodle_cute::shape::Shape,
+        A: noodte::shape::Compatible<B> + noodte::shape::Shape,
+        B: noodte::shape::Shape,
     >(
         a: &A,
         b: &B,

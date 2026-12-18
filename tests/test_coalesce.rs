@@ -7,17 +7,17 @@
 )]
 #![allow(incomplete_features)]
 
-use noodle_cute::algebra::coalesce::{
+use noodte::algebra::coalesce::{
     Coalesce, CoalesceExtended, CoalescePrepend, DropTrailingUnit, PrependAction, coalesce,
     coalesce_extended,
 };
-use noodle_cute::algebra::composition;
+use noodte::algebra::composition;
 
-use noodle_cute::basis::{BasisCombination, Mode, ScaledBasis};
-use noodle_cute::integer::{Int, add};
-use noodle_cute::layout::Layout;
-use noodle_cute::tuple::{LeafProfile, Nil, NilProfile, Til, TupleProfile};
-use noodle_cute::{e, int_tuple, tuple};
+use noodte::basis::{BasisCombination, Mode, ScaledBasis};
+use noodte::integer::{Int, add};
+use noodte::layout::Layout;
+use noodte::tuple::{LeafProfile, Nil, NilProfile, Til, TupleProfile};
+use noodte::{e, int_tuple, tuple};
 
 type PairLayout<S0, S1, D0, D1> = Layout<Til<S0, Til<S1, Nil>>, Til<D0, Til<D1, Nil>>>;
 

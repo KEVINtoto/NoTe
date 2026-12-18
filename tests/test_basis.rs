@@ -13,18 +13,18 @@ use core::any::TypeId;
 use core::cmp::Ordering;
 use std::panic::catch_unwind;
 
-use noodle_cute::basis::{
+use noodte::basis::{
     BASIS_NORMALIZED_INDEX, Basis, BasisAdd, BasisCoeff, BasisCoeffAdd, BasisCoeffEq,
     BasisCoeffMul, BasisCoeffNeg, BasisCoeffOrd, BasisCoeffSub, BasisCombination, BasisMul,
     BasisPath, BasisTerm, ComparePath, MergeColex, Mode, ModeEnd, PathOrdering, ScaledBasis,
     as_tuple, basis_eq, basis_repr, colex_cmp, colex_ge, colex_gt, colex_le, colex_lt, e,
     from_tuple, is_basis, make_basis_like, proj, static_basis_eq, static_colex_cmp, unit,
 };
-use noodle_cute::integer::{Int, int};
-use noodle_cute::tuple::{
+use noodte::integer::{Int, int};
+use noodte::tuple::{
     Congruent, FoldLeafFunctor, Item, LeafProfile, Nil, Til, WeaklyCongruent, fold_leaf, select,
 };
-use noodle_cute::{basis_tuple, e, int_tuple, mode, tuple, walk_mode};
+use noodte::{basis_tuple, e, int_tuple, mode, tuple, walk_mode};
 
 const I32_MIN: int = int::MIN;
 const I32_MAX: int = int::MAX;

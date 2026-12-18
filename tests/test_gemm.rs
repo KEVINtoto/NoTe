@@ -9,11 +9,11 @@
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use noodle_cute::algorithm::reference::gemm;
-use noodle_cute::int_tuple;
-use noodle_cute::integer::{Int, int};
-use noodle_cute::layout::Layout;
-use noodle_cute::tensor::{make_owned_tensor, make_tensor};
+use noodte::algorithm::reference::gemm;
+use noodte::int_tuple;
+use noodte::integer::{Int, int};
+use noodte::layout::Layout;
+use noodte::tensor::{make_owned_tensor, make_tensor};
 
 /// Direct `(M, K, L) x (N, K, L) -> (M, N, L)` oracle.
 fn gemm_oracle(

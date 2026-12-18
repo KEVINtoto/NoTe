@@ -21,8 +21,8 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::f2::{F2, f2, f2_divmod};
+//! use noodte::integer::Int;
+//! use noodte::f2::{F2, f2, f2_divmod};
 //!
 //! const SUM: F2<Int<0b0110>> = f2(Int::<0b1010>) + f2(Int::<0b1100>);
 //! const PROD: F2<Int<0b101>> = f2(Int::<0b11>) * Int::<0b11>;
@@ -89,8 +89,8 @@ const impl<V: sealed::SealedF2Scalar + [const] Integer> F2Scalar for V {}
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::f2::F2;
+/// use noodte::integer::Int;
+/// use noodte::f2::F2;
 /// let _ = F2::new(Int::<-1>);
 /// ```
 ///
@@ -99,13 +99,13 @@ const impl<V: sealed::SealedF2Scalar + [const] Integer> F2Scalar for V {}
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::f2::f2;
+/// use noodte::integer::Int;
+/// use noodte::f2::f2;
 /// let _ = f2(Int::<1>) + Int::<1>;
 /// ```
 ///
 /// ```compile_fail
-/// use noodle_cute::f2::StaticF2;
+/// use noodte::f2::StaticF2;
 /// let _ = StaticF2::<-1>::default();
 /// ```
 #[derive(Clone, Copy, Debug)]
@@ -614,16 +614,16 @@ pub type F2Product<A, B> = F2<<A as F2MulOp<B, { F2_MUL_DISPATCH::<A, B> }>>::Ou
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::f2::f2;
+/// use noodte::integer::Int;
+/// use noodte::f2::f2;
 /// let _ = f2(Int::<1>) * Int::<-1>;
 /// ```
 ///
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::f2::f2;
+/// use noodte::integer::Int;
+/// use noodte::f2::f2;
 /// let _ = f2(Int::<2>) * f2(Int::<1_073_741_824>);
 /// ```
 pub const fn f2_mul<A, B>(a: A, b: B) -> F2Product<A, B>
@@ -814,8 +814,8 @@ pub type F2Remainder<A, D> = F2<<F2<A> as F2DivModOp<D, { F2_DIV_DISPATCH::<A, D
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::f2::{f2, f2_divmod};
+/// use noodte::integer::Int;
+/// use noodte::f2::{f2, f2_divmod};
 /// let _ = f2_divmod(f2(10i32), Int::<0>);
 /// ```
 pub const fn f2_divmod<A, D>(a: F2<A>, d: D) -> (F2Quotient<A, D>, F2Remainder<A, D>)
@@ -832,9 +832,9 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::f2;
-/// use noodle_cute::f2::F2;
-/// use noodle_cute::integer::Int;
+/// use noodte::f2;
+/// use noodte::f2::F2;
+/// use noodte::integer::Int;
 ///
 /// const F: F2<Int<5>> = f2!(Int::<5>);
 /// assert_eq!(f2!(F), F);

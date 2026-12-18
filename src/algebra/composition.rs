@@ -31,10 +31,10 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::composition::composition;
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::algebra::composition::composition;
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let a = Layout::new(int_tuple![Int::<6>, Int::<2>], int_tuple![Int::<8>, Int::<2>]);
 //! let b = Layout::new(int_tuple![Int::<4>, Int::<3>], int_tuple![Int::<3>, Int::<1>]);
@@ -67,7 +67,7 @@
 //! ```compile_fail,E0080
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::{algebra::composition, int_tuple, integer::Int, layout::Layout};
+//! use noodte::{algebra::composition, int_tuple, integer::Int, layout::Layout};
 //! let a = Layout::new(int_tuple![Int::<3>, Int::<2>], int_tuple![Int::<1>, Int::<8>]);
 //! let b = Layout::new(int_tuple![Int::<2>, Int::<2>], int_tuple![Int::<1>, Int::<2>]);
 //! let _ = composition(a, b);
@@ -79,8 +79,8 @@
 //! ```compile_fail
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::{algebra::composition, f2::f2, integer::Int, layout::Layout};
-//! const BAD: Layout<Int<4>, noodle_cute::f2::StaticF2<3>> = composition(
+//! use noodte::{algebra::composition, f2::f2, integer::Int, layout::Layout};
+//! const BAD: Layout<Int<4>, noodte::f2::StaticF2<3>> = composition(
 //!     Layout::new(Int::<16>, f2(Int::<1>)), Layout::new(Int::<4>, Int::<3>));
 //! ```
 
@@ -1436,10 +1436,10 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::algebra::compose_tile;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::{int_tuple, tuple};
+/// use noodte::algebra::compose_tile;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::{int_tuple, tuple};
 ///
 /// let layout = Layout::new(int_tuple![Int::<8>, Int::<4>], int_tuple![Int::<1>, Int::<8>]);
 /// let tile = tuple![Layout::new(Int::<4>, Int::<2>), ..];

@@ -9,10 +9,10 @@
 
 use std::panic::catch_unwind;
 
-use noodle_cute::integer::{Int, int, shiftr};
-use noodle_cute::swizzle;
-use noodle_cute::swizzle::{StaticSwizzle, Swizzle};
-use noodle_cute::tuple::Item;
+use noodte::integer::{Int, int, shiftr};
+use noodte::swizzle;
+use noodte::swizzle::{StaticSwizzle, Swizzle};
+use noodte::tuple::Item;
 
 #[test]
 fn test_swizzle_static_and_dynamic_masks_and_repr() {

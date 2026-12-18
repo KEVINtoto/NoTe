@@ -10,19 +10,19 @@
 
 use std::panic::catch_unwind;
 
-use noodle_cute::algebra::{
+use noodte::algebra::{
     coalesce, coalesce_extended, composition, layout_add, left_inverse, logical_divide, nullspace,
     right_inverse, zipped_divide,
 };
-use noodle_cute::basis::{BasisTerm, Mode, as_tuple, basis_eq, colex_cmp, unit};
-use noodle_cute::f2::{F2, StaticF2, f2, f2_divmod};
-use noodle_cute::integer::{Int, add, bitand, int, mul};
-use noodle_cute::layout::{Fraction, Layout, make_layout_like, recast, tiler_to_layout_with};
-use noodle_cute::shape::{crd2idx, idx2crd, in_bounds};
-use noodle_cute::stride::{coshape, inner_product, linear_bounds, prefix_product_with};
-use noodle_cute::swizzle::{StaticSwizzle, Swizzle};
-use noodle_cute::tuple::Item;
-use noodle_cute::{e, f2 as f2_macro, int_tuple, tuple};
+use noodte::basis::{BasisTerm, Mode, as_tuple, basis_eq, colex_cmp, unit};
+use noodte::f2::{F2, StaticF2, f2, f2_divmod};
+use noodte::integer::{Int, add, bitand, int, mul};
+use noodte::layout::{Fraction, Layout, make_layout_like, recast, tiler_to_layout_with};
+use noodte::shape::{crd2idx, idx2crd, in_bounds};
+use noodte::stride::{coshape, inner_product, linear_bounds, prefix_product_with};
+use noodte::swizzle::{StaticSwizzle, Swizzle};
+use noodte::tuple::Item;
+use noodte::{e, f2 as f2_macro, int_tuple, tuple};
 
 #[test]
 fn test_f2_arithmetic_comparison_and_swizzle_apply() {
@@ -220,9 +220,9 @@ fn test_f2_basis_shape_and_stride_integration() {
 
     // 2. shape: idx2crd / crd2idx / in_bounds for F2
     let s48 = int_tuple![Int::<4>, Int::<8>];
-    const C48: noodle_cute::tuple::Til<
+    const C48: noodte::tuple::Til<
         StaticF2<0b10>,
-        noodle_cute::tuple::Til<StaticF2<0b101>, noodle_cute::tuple::Nil>,
+        noodte::tuple::Til<StaticF2<0b101>, noodte::tuple::Nil>,
     > = idx2crd(f2(Int::<0b10110>), &int_tuple![Int::<4>, Int::<8>]);
     assert_eq!(C48, tuple![f2(Int::<0b10>), f2(Int::<0b101>)]);
     assert_eq!(crd2idx(C48, &s48), f2(Int::<0b10110>));
@@ -464,8 +464,7 @@ fn test_f2_layout_and_core_algebra() {
 #[test]
 fn test_f2_right_and_left_inverse() {
     // 1. Self-inverse 8x8 swizzle: right_inverse((8, 8):(F1, F9)) == (8, 8):(F1, F9)
-    type Pair<A, B> =
-        noodle_cute::tuple::Til<A, noodle_cute::tuple::Til<B, noodle_cute::tuple::Nil>>;
+    type Pair<A, B> = noodte::tuple::Til<A, noodte::tuple::Til<B, noodte::tuple::Nil>>;
     type Sw88Layout = Layout<Pair<Int<8>, Int<8>>, Pair<StaticF2<1>, StaticF2<9>>>;
     const SW88: Sw88Layout = Layout::new(
         int_tuple![Int::<8>, Int::<8>],

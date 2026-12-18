@@ -27,7 +27,7 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::{basis::as_tuple, basis_tuple, e, int_tuple, integer::Int, walk_mode};
+//! use noodte::{basis::as_tuple, basis_tuple, e, int_tuple, integer::Int, walk_mode};
 //!
 //! let v = Int::<2> * e![0] + 3i32 * e![1, 1];
 //! assert_eq!(v.get::<0>(), Int::<2>);
@@ -277,14 +277,14 @@ const impl<V: [const] BasisCoeff, P: [const] BasisPath, T: [const] BasisTuple> B
 /// ```compile_fail,E0423
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{basis::BasisCombination, e, tuple};
+/// use noodte::{basis::BasisCombination, e, tuple};
 /// let _ = BasisCombination(tuple![e![1], e![0]]);
 /// ```
 ///
 /// ```compile_fail,E0599
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{basis::{Basis, BasisCombination}, mode, tuple::{Nil, Til}};
+/// use noodte::{basis::{Basis, BasisCombination}, mode, tuple::{Nil, Til}};
 /// let _ = BasisCombination::<Til<Basis<mode![1]>, Til<Basis<mode![0]>, Nil>>>::default();
 /// ```
 #[derive(Clone, Copy, Debug)]
@@ -333,7 +333,7 @@ impl<T: BasisTuple> BasisCombination<T> {
     /// ```compile_fail,E0080
     /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops)]
     /// # #![allow(incomplete_features)]
-    /// use noodle_cute::e;
+    /// use noodte::e;
     /// let _ = (e![0] + e![1]).get::<-3>();
     /// ```
     pub const fn get<const I: int>(&self) -> GetOutput<Self, I>
@@ -491,14 +491,14 @@ where
 /// ```compile_fail,E0599
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{basis::CanonicalBasis, e, tuple};
+/// use noodte::{basis::CanonicalBasis, e, tuple};
 /// let _ = tuple![e![1], e![0]].canonical_basis();
 /// ```
 ///
 /// ```compile_fail,E0599
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{basis::CanonicalBasis, e, tuple};
+/// use noodte::{basis::CanonicalBasis, e, tuple};
 /// let _ = tuple![e![0], e![0]].canonical_basis();
 /// ```
 pub const trait CanonicalBasis: [const] BasisTuple {
@@ -632,7 +632,7 @@ const impl IntoBasisCombination for F2<Int<0>> {
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{basis::Basis, e, integer::Int, mode};
+/// use noodte::{basis::Basis, e, integer::Int, mode};
 ///
 /// assert_eq!(e![], Int::<1>);
 /// assert_eq!(e![0], Basis::<mode![0]>::UNIT);
@@ -644,7 +644,7 @@ const impl IntoBasisCombination for F2<Int<0>> {
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::e;
+/// use noodte::e;
 /// let _ = e![-1];
 /// ```
 #[macro_export]
@@ -664,7 +664,7 @@ macro_rules! e {
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{basis::BasisCombination, basis_tuple, e, integer::Int};
+/// use noodte::{basis::BasisCombination, basis_tuple, e, integer::Int};
 ///
 /// assert_eq!(basis_tuple![], BasisCombination::zero());
 /// assert_eq!(basis_tuple![Int::<0>, Int::<1>], e![1]);

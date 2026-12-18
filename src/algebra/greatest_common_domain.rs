@@ -41,10 +41,10 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::greatest_common_domain::greatest_common_domain;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::int_tuple;
+//! use noodte::algebra::greatest_common_domain::greatest_common_domain;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::int_tuple;
 //!
 //! let g = greatest_common_domain(
 //!     int_tuple![Int::<5>, Int::<3>, Int::<4>],
@@ -74,8 +74,8 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::greatest_common_domain::greatest_common_domain;
-//! use noodle_cute::integer::Int;
+//! use noodte::algebra::greatest_common_domain::greatest_common_domain;
+//! use noodte::integer::Int;
 //!
 //! let _ = greatest_common_domain(Int::<0>, Int::<4>);
 //! ```
@@ -85,9 +85,9 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::greatest_common_domain::greatest_common_domain;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::int_tuple;
+//! use noodte::algebra::greatest_common_domain::greatest_common_domain;
+//! use noodte::integer::Int;
+//! use noodte::int_tuple;
 //!
 //! let _ = greatest_common_domain(
 //!     int_tuple![Int::<1_500_000_000>, Int::<2>, Int::<5>],

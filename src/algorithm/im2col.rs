@@ -31,14 +31,14 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algorithm::im2col::{
+//! use noodte::algorithm::im2col::{
 //!     Im2ColOptions, im2col, im2col_coord_with, im2col_padded_with,
 //! };
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::shape::{idx2crd, in_bounds};
-//! use noodle_cute::tensor::make_tensor;
-//! use noodle_cute::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::shape::{idx2crd, in_bounds};
+//! use noodte::tensor::make_tensor;
+//! use noodte::int_tuple;
 //!
 //! let mut buf = [0i32; 16];
 //! for (i, slot) in buf.iter_mut().enumerate() {
@@ -76,11 +76,11 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algorithm::im2col::im2col;
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::tensor::make_tensor;
+//! use noodte::algorithm::im2col::im2col;
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::tensor::make_tensor;
 //!
 //! let buf = [0i32; 16];
 //! let act = make_tensor(&buf, Layout::from_shape(int_tuple![Int::<4>, Int::<4>]));
@@ -90,11 +90,11 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algorithm::im2col::{Im2ColOptions, im2col_with};
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::tensor::make_tensor;
+//! use noodte::algorithm::im2col::{Im2ColOptions, im2col_with};
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::tensor::make_tensor;
 //!
 //! let buf = [0i32; 16];
 //! let act = make_tensor(
@@ -110,11 +110,11 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algorithm::im2col::im2col;
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::tensor::make_tensor;
+//! use noodte::algorithm::im2col::im2col;
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::tensor::make_tensor;
 //!
 //! let buf = [0i32; 9];
 //! let act = make_tensor(
@@ -146,7 +146,7 @@
 //! ```compile_fail,E0080
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::{algorithm::{Im2ColOptions, im2col_layout_with}, int_tuple, integer::Int, layout::Layout};
+//! use noodte::{algorithm::{Im2ColOptions, im2col_layout_with}, int_tuple, integer::Int, layout::Layout};
 //! let a = Layout::new(int_tuple![Int::<1>, (Int::<2>, Int::<4>), Int::<1>],
 //!                     int_tuple![Int::<32>, (Int::<1>, Int::<8>), Int::<1>]);
 //! let _ = im2col_layout_with(a, Int::<2>, Im2ColOptions::new().shape_zpq(Int::<2>));

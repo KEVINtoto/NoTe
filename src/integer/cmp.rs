@@ -22,7 +22,7 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::{Int, max, min, static_lt, static_true};
+//! use noodte::integer::{Int, max, min, static_lt, static_true};
 //!
 //! assert!(Int::<-1> < 0i32);
 //! assert_eq!(min(Int::<2>, Int::<5>), Int::<2>);
@@ -276,7 +276,7 @@ pub type Max<A, B> = <A as ExtremaOp<B, { BOTH_STATIC::<A, B> }>>::MaxOutput;
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, min};
+/// use noodte::integer::{Int, min};
 ///
 /// assert_eq!(min(Int::<-2>, Int::<5>), Int::<-2>);
 /// assert_eq!(min(Int::<5>, 2i32), 2i32);
@@ -296,7 +296,7 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, max};
+/// use noodte::integer::{Int, max};
 ///
 /// assert_eq!(max(Int::<3>, Int::<9>), Int::<9>);
 /// assert_eq!(max(3i32, Int::<9>), 9i32);

@@ -15,8 +15,8 @@
 //! ```
 //! # #![feature(min_adt_const_params, min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::{mode, slice, tuple, walk_mode};
-//! use noodle_cute::tuple::select;
+//! use noodte::{mode, slice, tuple, walk_mode};
+//! use noodte::tuple::select;
 //!
 //! let t = tuple!(10i32, (20i32, 30i32), 40i32);
 //! assert_eq!(t.get::<-1>(), 40);
@@ -67,7 +67,7 @@ pub struct ModeEnd;
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::tuple::{NORMALIZED_INDEX, Nil, Til};
+/// use noodte::tuple::{NORMALIZED_INDEX, Nil, Til};
 ///
 /// type Pair = Til<i32, Til<i32, Nil>>;
 /// assert_eq!(NORMALIZED_INDEX::<0, Pair>, 0);
@@ -80,7 +80,7 @@ pub struct ModeEnd;
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::tuple::{NORMALIZED_INDEX, Nil, Til};
+/// use noodte::tuple::{NORMALIZED_INDEX, Nil, Til};
 /// const INVALID: i32 = NORMALIZED_INDEX::<-2, Til<i32, Nil>>;
 /// ```
 pub const NORMALIZED_INDEX<const I: int, T: Item>: int = {
@@ -138,8 +138,8 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tuple::{Get, Nil, Til};
+/// use noodte::integer::Int;
+/// use noodte::tuple::{Get, Nil, Til};
 ///
 /// let t = Til::new(
 ///     10i32,
@@ -164,7 +164,7 @@ where
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::tuple::{Nil, Til};
+/// use noodte::tuple::{Nil, Til};
 /// let _ = Til::new(10i32, Til::new(20i32, Nil)).get::<2>();
 /// ```
 ///
@@ -173,7 +173,7 @@ where
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::tuple::{Nil, Til};
+/// use noodte::tuple::{Nil, Til};
 /// let _ = Til::new(10i32, Til::new(20i32, Nil)).get::<-3>();
 /// ```
 pub const trait Get<const I: int>: [const] Item {
@@ -209,8 +209,8 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tuple::{GetOutput, Nil, Til};
+/// use noodte::integer::Int;
+/// use noodte::tuple::{GetOutput, Nil, Til};
 ///
 /// type Pair = Til<Int<3>, Til<Int<4>, Nil>>;
 /// let pair = Til::new(Int::<3>, Til::new(Int::<4>, Nil));
@@ -603,7 +603,7 @@ impl<H: Item, T: Tuple> Til<H, T> {
     /// ```
     /// # #![feature(min_adt_const_params, min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
     /// # #![allow(incomplete_features)]
-    /// use noodle_cute::{slice, tuple};
+    /// use noodte::{slice, tuple};
     ///
     /// let t = tuple!(10i32, 20i32, 30i32, 40i32);
     /// assert_eq!(t.slice::<{ slice!([1..3]) }>(), tuple!(20i32, 30i32));
@@ -654,8 +654,8 @@ const impl<L: [const] Leaf, B: [const] Item> SliceByLeaf<B, false> for L {
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::tuple;
-/// use noodle_cute::tuple::{Nil, slice_by};
+/// use noodte::tuple;
+/// use noodte::tuple::{Nil, slice_by};
 ///
 /// let target = tuple!((2i32, 3i32), (5i32, 7i32, 9i32));
 /// assert_eq!(slice_by(&tuple!(.., 1i32), &target), tuple!((2i32, 3i32)));
@@ -740,8 +740,8 @@ const impl<L: [const] Leaf, B: [const] Item> DiceByLeaf<B, false> for L {
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::tuple;
-/// use noodle_cute::tuple::{Nil, dice_by};
+/// use noodte::tuple;
+/// use noodte::tuple::{Nil, dice_by};
 ///
 /// let target = tuple!((2i32, 3i32), (5i32, 7i32, 9i32));
 /// assert_eq!(dice_by(&tuple!(.., 1i32), &target), tuple!((5i32, 7i32, 9i32)));

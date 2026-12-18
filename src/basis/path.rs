@@ -17,7 +17,7 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::{basis::{BasisPath, ComparePath, PathOrdering}, mode};
+//! use noodte::{basis::{BasisPath, ComparePath, PathOrdering}, mode};
 //!
 //! assert_eq!(<mode![1, 2] as BasisPath>::DEPTH, 2);
 //! assert_eq!(<mode![0, 1] as ComparePath<mode![0, 2]>>::ORDER, PathOrdering::Less);

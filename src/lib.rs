@@ -95,7 +95,7 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::{basis::as_tuple, e, int_tuple, integer::Int, walk_mode};
+//! use noodte::{basis::as_tuple, e, int_tuple, integer::Int, walk_mode};
 //!
 //! const SUM: Int<5> = Int::<2> + Int::<3>;
 //! let t = int_tuple![SUM, (Int::<4>, 6i32)];
@@ -157,7 +157,7 @@ pub struct True;
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{
+/// use noodte::{
 ///     StaticValue, int_tuple,
 ///     integer::Int,
 ///     layout::Layout,
@@ -181,7 +181,7 @@ pub struct True;
 ///
 /// ```compile_fail,E0277
 /// # #![feature(const_trait_impl)]
-/// use noodle_cute::StaticValue;
+/// use noodte::StaticValue;
 /// let _ = <i32 as StaticValue>::VALUE;
 /// ```
 ///
@@ -190,14 +190,14 @@ pub struct True;
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{StaticValue, integer::Int, layout::Layout};
+/// use noodte::{StaticValue, integer::Int, layout::Layout};
 /// let _ = <Layout<Int<-1>, Int<1>> as StaticValue>::VALUE;
 /// ```
 ///
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{StaticValue, swizzle::StaticSwizzle};
+/// use noodte::{StaticValue, swizzle::StaticSwizzle};
 /// let _ = <StaticSwizzle<3, 0, -2> as StaticValue>::VALUE;
 /// ```
 ///
@@ -206,14 +206,14 @@ pub struct True;
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{StaticValue, f2::StaticF2};
+/// use noodte::{StaticValue, f2::StaticF2};
 /// let _ = <StaticF2<-1> as StaticValue>::VALUE;
 /// ```
 ///
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{
+/// use noodte::{
 ///     StaticValue,
 ///     basis::{Basis, BasisCombination},
 ///     mode,

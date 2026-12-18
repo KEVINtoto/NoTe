@@ -18,8 +18,8 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::{Fraction, Layout, recast};
+//! use noodte::integer::Int;
+//! use noodte::layout::{Fraction, Layout, recast};
 //!
 //! let l = Layout::new(Int::<24>, Int::<1>);
 //! assert_eq!(recast(&l, Int::<8>), Layout::new(Int::<3>, Int::<1>));
@@ -509,8 +509,8 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::{Fraction, Layout, recast};
+/// use noodte::integer::Int;
+/// use noodte::layout::{Fraction, Layout, recast};
 ///
 /// let l = Layout::new(Int::<24>, Int::<1>);
 /// assert_eq!(recast(&l, Int::<8>), Layout::new(Int::<3>, Int::<1>));
@@ -564,9 +564,9 @@ pub type RecastTypeScale<Old, New> =
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::{Layout, recast_layout};
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::layout::{Layout, recast_layout};
 ///
 /// let bytes = Layout::new(int_tuple![Int::<16>, Int::<8>], int_tuple![Int::<1>, Int::<16>]);
 /// let words = recast_layout::<u8, u32, _>(&bytes);

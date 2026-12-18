@@ -22,10 +22,10 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::complement::{complement, complement_with};
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::algebra::complement::{complement, complement_with};
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let l = Layout::new(Int::<4>, Int::<2>);
 //! assert_eq!(
@@ -48,10 +48,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::complement::complement;
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::algebra::complement::complement;
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let _ = complement(Layout::new(
 //!     int_tuple![Int::<4>, Int::<2>],
@@ -64,9 +64,9 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::complement::complement;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::algebra::complement::complement;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let _ = complement(Layout::new(Int::<4>, Int::<-2>));
 //! ```
@@ -76,9 +76,9 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::complement::complement;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::algebra::complement::complement;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let _ = complement(Layout::new(Int::<0>, Int::<2>));
 //! ```
@@ -88,9 +88,9 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::complement::complement;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::algebra::complement::complement;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let _ = complement(Layout::new(Int::<2>, Int::<2_000_000_000>));
 //! ```
@@ -100,10 +100,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::complement::complement;
-//! use noodle_cute::e;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::algebra::complement::complement;
+//! use noodte::e;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let _ = complement(Layout::new(Int::<4>, e![0] + e![1]));
 //! ```
@@ -113,10 +113,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::complement::complement;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::{e, int_tuple, tuple};
+//! use noodte::algebra::complement::complement;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::{e, int_tuple, tuple};
 //!
 //! let _ = complement(Layout::new(
 //!     int_tuple![Int::<2>, Int::<3>],
@@ -129,10 +129,10 @@
 //! ```compile_fail,E0308
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::complement::complement_with;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::{e, int_tuple, tuple};
+//! use noodte::algebra::complement::complement_with;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::{e, int_tuple, tuple};
 //!
 //! let l = Layout::new(int_tuple![Int::<2>, Int::<3>], tuple![e![0], e![1]]);
 //! let _ = complement_with(l, Int::<16>);
@@ -1300,10 +1300,10 @@ impl<S, D> Layout<S, D> {
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::algebra::complement;
-/// use noodle_cute::f2::f2;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
+/// use noodte::algebra::complement;
+/// use noodte::f2::f2;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
 ///
 /// let _ = complement(Layout::new(Int::<4>, f2(Int::<2>)));
 /// ```

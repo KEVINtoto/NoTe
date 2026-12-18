@@ -8,13 +8,13 @@
 )]
 #![allow(incomplete_features)]
 
-use noodle_cute::array::{
+use noodte::array::{
     ArrayTuple, FLAT_LEAVES_USIZE, ToArray, ToFlatTuple, from_array, to_array, to_int_array,
 };
-use noodle_cute::f2::{F2, f2};
-use noodle_cute::integer::{Int, int};
-use noodle_cute::tuple::{Item, LeafProfile, Nil, Til};
-use noodle_cute::{int_tuple, tuple};
+use noodte::f2::{F2, f2};
+use noodte::integer::{Int, int};
+use noodte::tuple::{Item, LeafProfile, Nil, Til};
+use noodte::{int_tuple, tuple};
 
 #[derive(Clone, Copy, Debug)]
 struct Tag(int);

@@ -10,17 +10,17 @@
 use core::fmt::Debug;
 use core::mem::size_of_val;
 
-use noodle_cute::algebra::complement::{Complement, complement, complement_with};
-use noodle_cute::algebra::composition::composition;
-use noodle_cute::basis::{
+use noodte::algebra::complement::{Complement, complement, complement_with};
+use noodte::algebra::composition::composition;
+use noodte::basis::{
     BasisCombination, BasisTerm, IntoColexTerms, MergeColex, MergeEq, basis_eq, colex_lt,
 };
-use noodle_cute::integer::{Int, Integer, ge, int};
-use noodle_cute::layout::{Coprofile, Layout};
-use noodle_cute::shape::{IndexToCoord, Shape, coordinates};
-use noodle_cute::stride::{Coshape, InnerProduct, Stride};
-use noodle_cute::tuple::{Item, Nil, Til, WeaklyCongruent};
-use noodle_cute::{e, int_tuple, make_layout, mode, tuple};
+use noodte::integer::{Int, Integer, ge, int};
+use noodte::layout::{Coprofile, Layout};
+use noodte::shape::{IndexToCoord, Shape, coordinates};
+use noodte::stride::{Coshape, InnerProduct, Stride};
+use noodte::tuple::{Item, Nil, Til, WeaklyCongruent};
+use noodte::{e, int_tuple, make_layout, mode, tuple};
 
 // Post-condition checkers mirroring `test/test_complement.py`
 
@@ -174,7 +174,7 @@ where
             Til<DL, Til<DR, Nil>>,
         >>::Output as IntoColexTerms>::Terms,
     >,
-    noodle_cute::shape::Coordinates<
+    noodte::shape::Coordinates<
         <Til<SL, Til<SR, Nil>> as Coshape<
             Til<DL, Til<DR, Nil>>,
         >>::Output,

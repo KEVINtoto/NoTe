@@ -10,16 +10,16 @@
 use core::fmt::Debug;
 use core::mem::size_of_val;
 
-use noodle_cute::algebra::composition::Composition;
-use noodle_cute::algebra::greatest_common_domain::{
+use noodte::algebra::composition::Composition;
+use noodte::algebra::greatest_common_domain::{
     GreatestCommonDomain, IntoGcdShape, greatest_common_domain,
 };
-use noodle_cute::algebra::logical_divide::LogicalDivide;
-use noodle_cute::int_tuple;
-use noodle_cute::integer::{Int, gcd};
-use noodle_cute::layout::{Layout, LayoutBase};
-use noodle_cute::shape::Shape;
-use noodle_cute::tuple::{Get, GetOutput, Nil, Til};
+use noodte::algebra::logical_divide::LogicalDivide;
+use noodte::int_tuple;
+use noodte::integer::{Int, gcd};
+use noodte::layout::{Layout, LayoutBase};
+use noodte::shape::Shape;
+use noodte::tuple::{Get, GetOutput, Nil, Til};
 
 // Universal post-condition checker mirroring `test/test_greatest_common_domain.py`
 
@@ -30,7 +30,7 @@ where
     SA: Shape + Debug + Composition<Layout<SR, DR>> + LogicalDivide<Layout<SR, DR>, Output = DA>,
     SB: Shape + Debug + Composition<Layout<SR, DR>> + LogicalDivide<Layout<SR, DR>, Output = DB>,
     SR: Shape + Debug,
-    DR: noodle_cute::stride::Stride<SR> + Debug,
+    DR: noodte::stride::Stride<SR> + Debug,
     Layout<SR, DR>: PartialEq<
         Layout<<B as GreatestCommonDomain<A>>::Shape, <B as GreatestCommonDomain<A>>::Stride>,
     >,

@@ -14,11 +14,11 @@ extern crate test;
 
 use core::hint::black_box;
 
-use noodle_cute::algorithm::{copy, reference};
-use noodle_cute::int_tuple;
-use noodle_cute::integer::{Int, int};
-use noodle_cute::layout::Layout;
-use noodle_cute::tensor::Tensor;
+use noodte::algorithm::{copy, reference};
+use noodte::int_tuple;
+use noodte::integer::{Int, int};
+use noodte::layout::Layout;
+use noodte::tensor::Tensor;
 use test::Bencher;
 
 const SIDE: int = 32;

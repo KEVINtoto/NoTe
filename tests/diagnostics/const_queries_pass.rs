@@ -7,14 +7,14 @@
 )]
 #![allow(incomplete_features)]
 
-use noodle_cute::algebra::composition;
-use noodle_cute::algorithm::atom::{
+use noodte::algebra::composition;
+use noodte::algorithm::atom::{
     CopyAtom, MmaAtom, UniversalCopy, UniversalFma, make_tiled_copy_c, make_tiled_mma,
 };
-use noodle_cute::int_tuple;
-use noodle_cute::integer::Int;
-use noodle_cute::layout::Layout;
-use noodle_cute::tensor::make_tensor;
+use noodte::int_tuple;
+use noodte::integer::Int;
+use noodte::layout::Layout;
+use noodte::tensor::make_tensor;
 
 const VAL: i32 = {
     let l = Layout::from_shape(int_tuple![Int::<4>, Int::<4>]);

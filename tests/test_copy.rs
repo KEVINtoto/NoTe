@@ -10,18 +10,18 @@
 use std::cell::RefCell;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use noodle_cute::algebra::{coalesce, greatest_common_domain, nullspace};
-use noodle_cute::algorithm::copy::{copy, copy_plan};
-use noodle_cute::algorithm::reference::copy as copy_ref;
-use noodle_cute::integer::{Int, int};
-use noodle_cute::layout::Layout;
-use noodle_cute::shape::Shape;
-use noodle_cute::stride::Stride;
-use noodle_cute::tensor::{
+use noodte::algebra::{coalesce, greatest_common_domain, nullspace};
+use noodte::algorithm::copy::{copy, copy_plan};
+use noodte::algorithm::reference::copy as copy_ref;
+use noodte::integer::{Int, int};
+use noodte::layout::Layout;
+use noodte::shape::Shape;
+use noodte::stride::Stride;
+use noodte::tensor::{
     Accessor, AccessorBase, AccessorOffset, CellAccessor, ImplicitAccessor, LinearOffset,
     MutableAccessor, Tensor, TensorIndex, TensorSet, make_owned_tensor, make_tensor,
 };
-use noodle_cute::{int_tuple, tuple};
+use noodte::{int_tuple, tuple};
 
 /// Accessor wrapper recording every absolute element offset written through `store`.
 #[derive(Debug)]

@@ -7,9 +7,9 @@
 )]
 #![allow(incomplete_features)]
 
-use noodle_cute::int_tuple;
-use noodle_cute::integer::Int;
-use noodle_cute::layout::Layout;
+use noodte::int_tuple;
+use noodte::integer::Int;
+use noodte::layout::Layout;
 
 fn main() {
     let _ = Layout::new(int_tuple![Int::<2>, Int::<3>], Int::<1>);

@@ -51,14 +51,14 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::{
+//! use noodte::algebra::{
 //!     blocked_product, coalesce, complement_with, composition, greatest_common_domain,
 //!     layout_add, left_inverse, logical_divide, logical_product, nullspace, right_inverse,
 //!     zipped_divide,
 //! };
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let a = Layout::new(int_tuple![Int::<4>, Int::<3>], int_tuple![Int::<1>, Int::<4>]);
 //! assert_eq!(coalesce(a), Layout::new(Int::<12>, Int::<1>));

@@ -1,9 +1,9 @@
 use core::hint::black_box;
 
-use noodle_cute::algebra::{coalesce, complement_with, composition, logical_divide, right_inverse};
-use noodle_cute::integer::{Int, int};
-use noodle_cute::layout::Layout;
-use noodle_cute::{int_tuple, tuple};
+use noodte::algebra::{coalesce, complement_with, composition, logical_divide, right_inverse};
+use noodte::integer::{Int, int};
+use noodte::layout::Layout;
+use noodte::{int_tuple, tuple};
 
 macro_rules! typed_workload {
     ($layout:expr, $n:expr, $cotarget:expr) => {{

@@ -17,9 +17,9 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::stride::coshape;
-//! use noodle_cute::{e, int_tuple, tuple};
+//! use noodte::integer::Int;
+//! use noodte::stride::coshape;
+//! use noodte::{e, int_tuple, tuple};
 //!
 //! let shape = int_tuple![Int::<4>, Int::<8>];
 //! assert_eq!(coshape(shape, int_tuple![Int::<1>, Int::<4>]), Int::<32>);
@@ -69,10 +69,10 @@ use super::{Stride, StrideMul};
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
 /// use core::any::TypeId;
-/// use noodle_cute::basis::{Basis, Mode, ScaledBasis};
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::stride::CodomainProfile;
-/// use noodle_cute::tuple::{LeafProfile, Nil, NilProfile, Til, TupleProfile};
+/// use noodte::basis::{Basis, Mode, ScaledBasis};
+/// use noodte::integer::Int;
+/// use noodte::stride::CodomainProfile;
+/// use noodte::tuple::{LeafProfile, Nil, NilProfile, Til, TupleProfile};
 ///
 /// fn profile_of<T: CodomainProfile>() -> TypeId {
 ///     TypeId::of::<T::Profile>()
@@ -1250,7 +1250,7 @@ where
 /// ```compile_fail
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{integer::Int, int_tuple, stride::coshape};
+/// use noodte::{integer::Int, int_tuple, stride::coshape};
 /// let _ = coshape(int_tuple![Int::<2>, Int::<2>], int_tuple![Int::<-1>, Int::<2>]);
 /// ```
 pub const trait Coshape<D: Stride<Self>>: [const] Shape {
@@ -1288,9 +1288,9 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::stride::coshape;
-/// use noodle_cute::{e, int_tuple, tuple};
+/// use noodte::integer::Int;
+/// use noodte::stride::coshape;
+/// use noodte::{e, int_tuple, tuple};
 ///
 /// let shape = int_tuple![Int::<4>, Int::<8>];
 /// let scalar_stride = int_tuple![Int::<1>, Int::<4>];
@@ -1308,9 +1308,9 @@ where
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::f2::f2;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::stride::coshape;
+/// use noodte::f2::f2;
+/// use noodte::integer::Int;
+/// use noodte::stride::coshape;
 ///
 /// let _ = coshape(Int::<2>, f2(Int::<1_073_741_824>));
 /// ```

@@ -22,7 +22,7 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::{basis::{as_tuple, from_tuple, make_basis_like}, e, int_tuple, integer::Int, tuple};
+//! use noodte::{basis::{as_tuple, from_tuple, make_basis_like}, e, int_tuple, integer::Int, tuple};
 //!
 //! assert_eq!(
 //!     make_basis_like(int_tuple![10, (20, 30)]),
@@ -226,7 +226,7 @@ pub type MakeTopBasisLikeOutput<T> = <<T as Item>::Profile as MakeTopBasisLikePr
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{basis::make_top_basis_like, e, int_tuple, integer::Int, tuple};
+/// use noodte::{basis::make_top_basis_like, e, int_tuple, integer::Int, tuple};
 ///
 /// assert_eq!(
 ///     make_top_basis_like(int_tuple![Int::<1>, Int::<4>, (Int::<2>, Int::<2>)]),
@@ -672,7 +672,7 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{basis::as_tuple, basis_tuple, e, int_tuple, integer::Int};
+/// use noodte::{basis::as_tuple, basis_tuple, e, int_tuple, integer::Int};
 ///
 /// assert_eq!(as_tuple(42i32), 42i32);
 /// assert_eq!(as_tuple(e![1]), int_tuple![Int::<0>, Int::<1>]);

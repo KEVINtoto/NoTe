@@ -20,13 +20,13 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algorithm::{
+//! use noodte::algorithm::{
 //!     axpby, clear, fill, for_each, transform, transform_into, transform_zip,
 //! };
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::tensor::make_owned_tensor;
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::tensor::make_owned_tensor;
 //!
 //! let layout = Layout::from_shape_right(int_tuple![Int::<2>, Int::<3>]);
 //! let mut x = make_owned_tensor::<f32, _>(layout);
@@ -112,9 +112,9 @@ where
 /// ```compile_fail,E0271
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::algorithm::copy_if;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tensor::make_owned_tensor;
+/// use noodte::algorithm::copy_if;
+/// use noodte::integer::Int;
+/// use noodte::tensor::make_owned_tensor;
 ///
 /// let src = make_owned_tensor::<i32, _>(Int::<4>);
 /// let mut dst = make_owned_tensor::<i32, _>(Int::<5>);

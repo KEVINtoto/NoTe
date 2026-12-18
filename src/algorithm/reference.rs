@@ -21,11 +21,11 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algorithm::reference::{copy, gemm};
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::tensor::make_tensor;
+//! use noodte::algorithm::reference::{copy, gemm};
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::tensor::make_tensor;
 //!
 //! // Reference COPY (row-major -> col-major transpose):
 //! let src_buf = [0i32, 1, 2, 3, 4, 5];
@@ -59,9 +59,9 @@
 //! ```compile_fail,E0271
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algorithm::reference::copy;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::tensor::make_tensor;
+//! use noodte::algorithm::reference::copy;
+//! use noodte::integer::Int;
+//! use noodte::tensor::make_tensor;
 //!
 //! let src_buf = [0i32; 4];
 //! let mut dst_buf = [0i32; 8];
@@ -76,10 +76,10 @@
 //! ```compile_fail,E0308
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algorithm::reference::gemm;
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::tensor::make_tensor;
+//! use noodte::algorithm::reference::gemm;
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::tensor::make_tensor;
 //!
 //! let buf = [0i32; 4];
 //! let mut out = [0i32; 4];
@@ -94,10 +94,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algorithm::reference::gemm;
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::tensor::make_tensor;
+//! use noodte::algorithm::reference::gemm;
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::tensor::make_tensor;
 //!
 //! let a_buf = [0i32; 6];
 //! let b_buf = [0i32; 8];

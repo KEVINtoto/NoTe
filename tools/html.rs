@@ -2,9 +2,9 @@
 
 use core::fmt::{self, Display, Write};
 
-use noodle_cute::integer::int;
-use noodle_cute::layout::Layout;
-use noodle_cute::tensor::Tensor;
+use noodte::integer::int;
+use noodte::layout::Layout;
+use noodte::tensor::Tensor;
 
 use super::{Address, Geometry, Result, Tile, View, VisualOffset, tv_geometry};
 
@@ -43,7 +43,7 @@ fn json_string(out: &mut impl Write, value: impl Display) -> Result {
 /// #[path = "../tools/mod.rs"]
 /// mod visualization;
 ///
-/// use noodle_cute::{int_tuple, layout::Layout};
+/// use noodte::{int_tuple, layout::Layout};
 /// use visualization::{HtmlReport, VisualizationError};
 ///
 /// let layout = Layout::new(int_tuple![2, 3], int_tuple![1, 2]);

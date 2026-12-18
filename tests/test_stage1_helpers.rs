@@ -9,23 +9,23 @@
 
 use std::panic::catch_unwind;
 
-use noodle_cute::algebra::{
+use noodte::algebra::{
     MaxCommonVector, blocked_product, coalesce, compose_tile, composition, flat_divide,
     flat_product, logical_divide, logical_product, make_fragment_like, max_common_layout,
     max_common_vector, raked_product, tile_to_shape, tiled_divide, tiled_product, zipped_divide,
     zipped_product,
 };
-use noodle_cute::f2::f2;
-use noodle_cute::integer::{Int, int};
-use noodle_cute::layout::{Layout, get_flat_coord, make_identity_layout, recast_layout};
-use noodle_cute::shape::{crd2crd, elem_less};
-use noodle_cute::stride::{idx2crd_with_stride, suffix_product, suffix_product_with};
-use noodle_cute::swizzle::{
+use noodte::f2::f2;
+use noodte::integer::{Int, int};
+use noodte::layout::{Layout, get_flat_coord, make_identity_layout, recast_layout};
+use noodte::shape::{crd2crd, elem_less};
+use noodte::stride::{idx2crd_with_stride, suffix_product, suffix_product_with};
+use noodte::swizzle::{
     StaticSwizzle, Swizzle, compose_swizzle, downcast_swizzle, make_swizzle, recast_swizzle,
     swizzle_params, upcast_swizzle,
 };
-use noodle_cute::tuple::{Nil, Til, group, pad_modes, repeat_modes, zip2};
-use noodle_cute::{e, int_tuple, mode, static_value, tuple};
+use noodte::tuple::{Nil, Til, group, pad_modes, repeat_modes, zip2};
+use noodte::{e, int_tuple, mode, static_value, tuple};
 
 type Pair<A, B> = Til<A, Til<B, Nil>>;
 type Triple<A, B, C> = Til<A, Pair<B, C>>;

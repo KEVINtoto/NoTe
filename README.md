@@ -1,9 +1,9 @@
-# noodle-cute (unstable)
+# Noodle Tensor Template Library (unstable)
 
-`noodle-cute` provides a device-independent (`#![no_std]`) foundation for CuTe-style hierarchical layouts and tensor algorithms in Rust.
+`noodte` provides a device-independent (`#![no_std]`) foundation for CuTe-style hierarchical layouts and tensor algorithms in Rust.
 It uses static integers (`Int<N>`) and nested heterogeneous tuples to represent structures such as shapes and strides, keeping compile-time values in their types while supporting runtime parameters (`int`).
 
-When types can be determined at compile time, `noodle-cute` evaluates layout and tensor mappings at compile time and rejects constraint violations as compile-time errors.
+When types can be determined at compile time, `noodte` evaluates layout and tensor mappings at compile time and rejects constraint violations as compile-time errors.
 When runtime parameters are used, layout and tensor mappings are evaluated at runtime and constraints are checked dynamically (panicking on invalid inputs).
 
 ## Toolchain and Dependencies
@@ -35,13 +35,13 @@ Run any example from the repository root:
 ```sh
 cargo run --example copy_walkthrough
 cargo run --example gemm_walkthrough
-cargo run --example visualize -- tmp/noodle-cute-viz
+cargo run --example visualize -- tmp/noodte-viz
 ```
 
 ## Repository Layout
 
 ```text
-noodle-cute/
+noodte/
 ├── src/       # core no_std layout algebra, tensor, and algorithm library
 ├── tools/     # standalone visualization module, embedded browser assets, and compile-cost benchmark script
 ├── examples/  # runnable walkthroughs and visualization export example
@@ -55,11 +55,11 @@ Inside `src/`, the library is organized from lowest to highest layer:
 
 ## Documentation
 
-Run `cargo doc --no-deps` to generate the API documentation at `target/doc/noodle_cute/index.html`.
+Run `cargo doc --no-deps` to generate the API documentation at `target/doc/noodte/index.html`.
 
 ## Tests and Benchmarks
 
-Run from the repository root (`noodle-cute/`) with the toolchain pinned in [rust-toolchain.toml](rust-toolchain.toml):
+Run from the repository root (`noodte/`) with the toolchain pinned in [rust-toolchain.toml](rust-toolchain.toml):
 
 ```sh
 cargo test                                      # unit, integration, diagnostic, and doc tests
@@ -76,22 +76,22 @@ cargo bench --offline --bench tensor            # tensor reads and copies
 The compilation-cost benchmark ([tools/compile_cost.py](tools/compile_cost.py)) measures clean, downstream-only rebuild, and no-op Cargo builds and checks, plus stripped release executable sizes. Static fixtures instantiate a distinct type per extent; mixed and dynamic fixtures reuse one type across the same extent values and run the same checked workload. Run with a new (non-existent) output directory:
 
 ```sh
-python3 tools/compile_cost.py --samples 3 --instances 1 8 32 --output tmp/noodle-cute-compile
+python3 tools/compile_cost.py --samples 3 --instances 1 8 32 --output tmp/noodte-compile
 ```
 
 The output directory contains a Markdown summary, raw samples and configuration in JSON, Cargo timing reports, and the generated crates and build artifacts under `work/`.
 
 ## Visualization
 
-The visualization helpers live as a standalone, `no_std`-compatible module in [tools/](tools/) (`tools/mod.rs`, `tools/svg.rs`, `tools/html.rs`, and embedded browser assets `tools/report.{css,html,js}`) outside the core `noodle_cute` crate. Examples and tests include it directly via `#[path = "../tools/mod.rs"] mod visualization;`.
+The visualization helpers live as a standalone, `no_std`-compatible module in [tools/](tools/) (`tools/mod.rs`, `tools/svg.rs`, `tools/html.rs`, and embedded browser assets `tools/report.{css,html,js}`) outside the core `noodte` crate. Examples and tests include it directly via `#[path = "../tools/mod.rs"] mod visualization;`.
 
 Generate an offline layout inspector and SVGs from the repository root:
 
 ```sh
-cargo run --offline --example visualize -- tmp/noodle-cute-viz
+cargo run --offline --example visualize -- tmp/noodte-viz
 ```
 
-Open `tmp/noodle-cute-viz/index.html` in a browser. Select a logical coordinate or a destination to highlight its mapping in both grids. The inspector lists the sources of shared offsets. Compare layouts with matching logical shapes, inspect COPY and MMA thread–value maps, or export the visible grids as SVG. Bank colors group element offsets modulo the chosen bank count.
+Open `tmp/noodte-viz/index.html` in a browser. Select a logical coordinate or a destination to highlight its mapping in both grids. The inspector lists the sources of shared offsets. Compare layouts with matching logical shapes, inspect COPY and MMA thread–value maps, or export the visible grids as SVG. Bank colors group element offsets modulo the chosen bank count.
 
 The [tools/mod.rs](tools/mod.rs) module writes to `core::fmt::Write` and works without an allocator. Use `write_table` for rank-one through rank-four layouts and tensors, `write_svg` or `write_svg_with_color` (with helpers such as `bank_color_32x`) for rank-one and rank-two grids, and `write_svg_inv` or `write_svg_tv` for mappings into an explicit two-dimensional tile. Supply one scratch entry per tile cell for either inverse view. Use `HtmlReport` to collect named datasets in a single self-contained HTML document. See [examples/visualize.rs](examples/visualize.rs) for each export from Rust.
 

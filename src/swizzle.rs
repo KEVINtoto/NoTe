@@ -23,8 +23,8 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::swizzle::Swizzle;
+//! use noodte::integer::Int;
+//! use noodte::swizzle::Swizzle;
 //!
 //! const SW: Swizzle<Int<1>, Int<0>, Int<1>> = Swizzle::new(Int::<1>, Int::<0>, Int::<1>);
 //! assert_eq!(SW(Int::<0b10>), Int::<0b11>);
@@ -258,16 +258,16 @@ pub type SwizzleZzzMaskOutput<Bits, Base, Shift> = <Bits as SwizzleFieldMasks<
 /// ```compile_fail,E0271
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::swizzle::Swizzle;
+/// use noodte::integer::Int;
+/// use noodte::swizzle::Swizzle;
 /// let _ = Swizzle::new(Int::<-1>, Int::<0>, Int::<1>);
 /// ```
 ///
 /// ```compile_fail,E0271
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::swizzle::Swizzle;
+/// use noodte::integer::Int;
+/// use noodte::swizzle::Swizzle;
 /// let _ = Swizzle::new(Int::<3>, Int::<0>, Int::<-2>);
 /// ```
 #[derive(Clone, Copy, Debug)]
@@ -490,8 +490,8 @@ pub type MakeSwizzle<const Y: uint, const Z: uint> = StaticSwizzle<
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::swizzle::{Swizzle, make_swizzle};
+/// use noodte::integer::Int;
+/// use noodte::swizzle::{Swizzle, make_swizzle};
 ///
 /// assert_eq!(
 ///     make_swizzle::<0b1000, 0b0100>(),

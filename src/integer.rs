@@ -53,7 +53,7 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::{
+//! use noodte::integer::{
 //!     Int, Integer, add, ceil_div, floor_divmod, gcd, lcm, static_eq, static_true,
 //! };
 //!
@@ -100,7 +100,7 @@ pub type uint = u32;
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::{Int, Integer, StaticInteger};
+/// use noodte::integer::{Int, Integer, StaticInteger};
 ///
 /// let x = Int::<42>;
 /// assert_eq!(x.value(), 42);

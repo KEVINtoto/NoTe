@@ -6,10 +6,10 @@
 )]
 #![allow(incomplete_features)]
 
-use noodle_cute::algebra::composition;
-use noodle_cute::int_tuple;
-use noodle_cute::integer::Int;
-use noodle_cute::layout::Layout;
+use noodte::algebra::composition;
+use noodte::int_tuple;
+use noodte::integer::Int;
+use noodte::layout::Layout;
 
 const _: () = {
     let a = Layout::new(int_tuple![Int::<3>, Int::<2>], int_tuple![Int::<1>, Int::<8>]);

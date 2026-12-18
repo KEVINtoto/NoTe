@@ -11,8 +11,8 @@
 //! # Usage
 //!
 //! ```
-//! use noodle_cute::tensor::SliceAccessor;
-//! use noodle_cute::tensor::paged::{PageSegment, PageTable};
+//! use noodte::tensor::SliceAccessor;
+//! use noodte::tensor::paged::{PageSegment, PageTable};
 //!
 //! let pages = [3i32, 1i32];
 //! let table = PageTable::new(SliceAccessor::new(&pages), 4, 2, 16);

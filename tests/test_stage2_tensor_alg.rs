@@ -15,23 +15,23 @@
 
 use core::mem::align_of;
 
-use noodle_cute::algebra::{compose_tile, flat_divide, tiled_divide};
-use noodle_cute::algorithm::{
+use noodte::algebra::{compose_tile, flat_divide, tiled_divide};
+use noodte::algorithm::{
     axpby, clear, copy_if, fill, for_each, transform, transform_into, transform_zip,
 };
-use noodle_cute::basis::as_tuple;
-use noodle_cute::f2::F2;
-use noodle_cute::integer::Int;
-use noodle_cute::layout::Layout;
-use noodle_cute::shape::elem_less;
-use noodle_cute::tensor::{
+use noodte::basis::as_tuple;
+use noodte::f2::F2;
+use noodte::integer::Int;
+use noodte::layout::Layout;
+use noodte::shape::elem_less;
+use noodte::tensor::{
     ArrayEngine, F2OffsetAccessor, OWNED_STORAGE_LEN, Tensor, domain_offset, identity_tensor,
     inner_partition, local_partition, local_partition_proj, local_tile, local_tile_proj,
     make_fragment_like, make_owned_tensor, make_owned_tensor_with, make_tensor, make_tensor_like,
     outer_partition,
 };
-use noodle_cute::tuple::Nil;
-use noodle_cute::{f2, int_tuple, tuple};
+use noodte::tuple::Nil;
+use noodte::{f2, int_tuple, tuple};
 
 fn iota<const N: usize>() -> [i32; N] {
     core::array::from_fn(|i| i as i32)
@@ -99,8 +99,8 @@ fn owned_storage_len_handles_empty_unit_zero_stride_and_f2_layouts() {
 
     assert_eq!(
         OWNED_STORAGE_LEN::<
-            noodle_cute::tuple::Til<Int<2>, noodle_cute::tuple::Til<Int<3>, Nil>>,
-            noodle_cute::tuple::Til<Int<1>, noodle_cute::tuple::Til<Int<4>, Nil>>,
+            noodte::tuple::Til<Int<2>, noodte::tuple::Til<Int<3>, Nil>>,
+            noodte::tuple::Til<Int<1>, noodte::tuple::Til<Int<4>, Nil>>,
         >,
         10
     );
@@ -109,8 +109,8 @@ fn owned_storage_len_handles_empty_unit_zero_stride_and_f2_layouts() {
 #[test]
 fn owned_tensors_support_const_construction_and_fill() {
     type L = Layout<
-        noodle_cute::tuple::Til<Int<2>, noodle_cute::tuple::Til<Int<3>, Nil>>,
-        noodle_cute::tuple::Til<Int<1>, noodle_cute::tuple::Til<Int<2>, Nil>>,
+        noodte::tuple::Til<Int<2>, noodte::tuple::Til<Int<3>, Nil>>,
+        noodte::tuple::Til<Int<1>, noodte::tuple::Til<Int<2>, Nil>>,
     >;
     const BUILT: Tensor<ArrayEngine<i32, 6>, L> = {
         let mut t = make_owned_tensor_with(int_tuple![Int::<2>, Int::<3>], 5i32);

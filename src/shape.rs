@@ -24,9 +24,9 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::shape::{Shape, compatible, crd2idx, idx2crd, size};
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::shape::{Shape, compatible, crd2idx, idx2crd, size};
 //!
 //! // 1. Constructing shapes and computing size: (3, (2, 4))
 //! let s = int_tuple![Int::<3>, (2i32, 4i32)];
@@ -52,8 +52,8 @@
 //! - Negative static extents (such as `Int<-1>`) are rejected at compile time:
 //!
 //! ```compile_fail,E0277
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::shape::size;
+//! use noodte::integer::Int;
+//! use noodte::shape::size;
 //!
 //! let _ = size(&Int::<-1>);
 //! ```
@@ -91,10 +91,10 @@ const impl ValidShapeExtent<true> for True {}
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::shape::Shape;
-/// use noodle_cute::tuple::Nil;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::shape::Shape;
+/// use noodte::tuple::Nil;
 ///
 /// assert_eq!(Nil.size(), 1);
 /// assert_eq!(4i32.size(), 4);

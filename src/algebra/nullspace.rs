@@ -25,10 +25,10 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::nullspace::nullspace;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::{e, int_tuple, tuple};
+//! use noodte::algebra::nullspace::nullspace;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::{e, int_tuple, tuple};
 //!
 //! // Injective coordinate layout -> trivial 1:0 nullspace
 //! let inj = Layout::new(int_tuple![Int::<4>, Int::<5>], tuple![e![0], e![1]]);
@@ -54,10 +54,10 @@
 //! ```compile_fail,E0080
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::nullspace::nullspace;
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::algebra::nullspace::nullspace;
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let _ = nullspace(Layout::new(
 //!     int_tuple![Int::<2_000_000_000>, Int::<2>, Int::<4>],

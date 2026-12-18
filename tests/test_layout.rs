@@ -10,16 +10,16 @@
 
 use core::cmp::Ordering;
 
-use noodle_cute::basis::{BasisCoeff, BasisCombination, BasisTerm, make_basis_like};
-use noodle_cute::integer::{Int, int};
-use noodle_cute::layout::{
+use noodte::basis::{BasisCoeff, BasisCombination, BasisTerm, make_basis_like};
+use noodte::integer::{Int, int};
+use noodte::layout::{
     Fraction, Layout, LayoutBase, MakeLayout, coprofile, coshape, is_layout, make_layout,
     make_layout_like, make_ordered_layout, recast, tiler_to_layout, tiler_to_layout_with,
 };
-use noodle_cute::tuple::{
+use noodte::tuple::{
     ApplyLeafFunctor, Congruent, Item, LeafProfile, Nil, Til, lift, select, transform_apply_leaf,
 };
-use noodle_cute::{e, int_tuple, make_layout, mode, slice, tuple, walk_mode};
+use noodte::{e, int_tuple, make_layout, mode, slice, tuple, walk_mode};
 
 const fn require_congruent<A: [const] Congruent<B>, B: Item>(_: &A, _: &B) {}
 
@@ -456,7 +456,7 @@ fn test_coshape_cosize_and_coprofile() {
     let l_xor = Layout::new(
         int_tuple![Int::<8>, Int::<8>],
         tuple![
-            noodle_cute::basis::ScaledBasis::<XorF2, mode![0]>::new(XorF2(1)),
+            noodte::basis::ScaledBasis::<XorF2, mode![0]>::new(XorF2(1)),
             e![1]
         ],
     );

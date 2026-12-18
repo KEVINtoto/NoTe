@@ -22,11 +22,11 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algorithm::atom::{MmaAtom, UniversalFma, make_tiled_mma};
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::tensor::make_tensor;
-//! use noodle_cute::{int_tuple, tuple};
+//! use noodte::algorithm::atom::{MmaAtom, UniversalFma, make_tiled_mma};
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::tensor::make_tensor;
+//! use noodte::{int_tuple, tuple};
 //!
 //! let mma = make_tiled_mma(
 //!     MmaAtom::<UniversalFma<f32>>::new(),
@@ -343,10 +343,10 @@ pub type MadeMma<Op, TS, TD, P> = TiledMma<Op, Vmnk<Op, TS, TD>, Perms<Op, Vmnk<
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::algorithm::atom::{MmaAtom, UniversalFma, make_tiled_mma};
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::{int_tuple, tuple};
+/// use noodte::algorithm::atom::{MmaAtom, UniversalFma, make_tiled_mma};
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::{int_tuple, tuple};
 ///
 /// let atom = MmaAtom::<UniversalFma<f32>>::new();
 /// let mma = make_tiled_mma(atom, Layout::from_shape(int_tuple![Int::<16>, Int::<16>]), tuple![..]);
@@ -881,12 +881,12 @@ macro_rules! impl_mma_copy {
         /// ```compile_fail,E0271
         /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
         /// # #![allow(incomplete_features)]
-        /// use noodle_cute::algorithm::atom::{
+        /// use noodte::algorithm::atom::{
         ///     CopyAtom, MmaAtom, UniversalCopy, UniversalFma, make_tiled_copy_c, make_tiled_mma,
         /// };
-        /// use noodle_cute::integer::Int;
-        /// use noodle_cute::layout::Layout;
-        /// use noodle_cute::{int_tuple, tuple};
+        /// use noodte::integer::Int;
+        /// use noodte::layout::Layout;
+        /// use noodte::{int_tuple, tuple};
         ///
         /// let mma = make_tiled_mma(
         ///     MmaAtom::<UniversalFma<f32>>::new(),
@@ -1514,10 +1514,10 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::algorithm::gemm_fma;
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tensor::make_owned_tensor;
+/// use noodte::algorithm::gemm_fma;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::tensor::make_owned_tensor;
 ///
 /// let mut a = make_owned_tensor::<f32, _>(int_tuple![Int::<2>, Int::<4>]);
 /// let mut b = make_owned_tensor::<f32, _>(int_tuple![Int::<3>, Int::<4>]);

@@ -10,19 +10,17 @@
 use std::collections::BTreeMap;
 use std::panic::catch_unwind;
 
-use noodle_cute::algorithm::im2col::{
+use noodte::algorithm::im2col::{
     Im2ColOptions, im2col, im2col_coord, im2col_coord_with, im2col_layout, im2col_layout_with,
     im2col_padded, im2col_padded_with, im2col_with,
 };
-use noodle_cute::algorithm::reference::gemm;
-use noodle_cute::integer::{Int, int};
-use noodle_cute::layout::{Layout, make_ordered_layout};
-use noodle_cute::shape::{Shape, idx2crd, in_bounds};
-use noodle_cute::stride::Stride;
-use noodle_cute::tensor::{
-    Accessor, OutOfBoundsAccessor, Tensor, TensorIndex, TensorSet, make_tensor,
-};
-use noodle_cute::{einfold, int_tuple};
+use noodte::algorithm::reference::gemm;
+use noodte::integer::{Int, int};
+use noodte::layout::{Layout, make_ordered_layout};
+use noodte::shape::{Shape, idx2crd, in_bounds};
+use noodte::stride::Stride;
+use noodte::tensor::{Accessor, OutOfBoundsAccessor, Tensor, TensorIndex, TensorSet, make_tensor};
+use noodte::{einfold, int_tuple};
 
 fn zpq_oracle(
     shape_dhw: &[int],
@@ -682,7 +680,7 @@ fn test_im2col_padded_fill_slicing_hierarchical_and_direct_accessor() {
     );
 
     // Slicing keeps bounds checking (exact 9 elements of corner window)
-    let row = b.at(noodle_cute::tuple![(0i32, (0i32, 0i32)), ..]);
+    let row = b.at(noodte::tuple![(0i32, (0i32, 0i32)), ..]);
     assert_eq!(
         flat_i64(&row),
         vec![

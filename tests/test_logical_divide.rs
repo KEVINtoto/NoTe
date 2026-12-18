@@ -8,17 +8,17 @@
 )]
 #![allow(incomplete_features)]
 
-use noodle_cute::algebra::complement::complement_with;
-use noodle_cute::algebra::composition::composition;
-use noodle_cute::algebra::logical_divide::{
+use noodte::algebra::complement::complement_with;
+use noodte::algebra::composition::composition;
+use noodte::algebra::logical_divide::{
     logical_divide, logical_divide_at, zipped_divide, zipped_divide_at,
 };
-use noodle_cute::basis::basis_eq;
-use noodle_cute::integer::{Int, int};
-use noodle_cute::layout::{Layout, tiler_to_layout};
-use noodle_cute::shape::compatible;
-use noodle_cute::tuple::{Item, Nil, Til, WeaklyCongruent};
-use noodle_cute::{e, int_tuple, make_layout, mode, tuple};
+use noodte::basis::basis_eq;
+use noodte::integer::{Int, int};
+use noodte::layout::{Layout, tiler_to_layout};
+use noodte::shape::compatible;
+use noodte::tuple::{Item, Nil, Til, WeaklyCongruent};
+use noodte::{e, int_tuple, make_layout, mode, tuple};
 
 fn assert_weak_congruent<A: WeaklyCongruent<B>, B: Item>(_: &A, _: &B) {}
 

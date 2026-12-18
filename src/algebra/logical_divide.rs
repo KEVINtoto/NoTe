@@ -31,10 +31,10 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::logical_divide::{logical_divide, zipped_divide};
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::{int_tuple, tuple};
+//! use noodte::algebra::logical_divide::{logical_divide, zipped_divide};
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::{int_tuple, tuple};
 //!
 //! let a = Layout::new(int_tuple![Int::<6>, Int::<4>], int_tuple![Int::<4>, Int::<1>]);
 //! let tiler = tuple![Layout::new(Int::<2>, Int::<1>), Layout::new(Int::<2>, Int::<1>)];
@@ -747,10 +747,10 @@ impl<S, D> Layout<S, D> {
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::algebra::logical_divide::logical_divide;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::int_tuple;
+/// use noodte::algebra::logical_divide::logical_divide;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::int_tuple;
 ///
 /// let res = logical_divide(Layout::new(Int::<24>, Int::<1>), Layout::new(Int::<4>, Int::<2>));
 /// assert_eq!(

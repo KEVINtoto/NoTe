@@ -31,9 +31,9 @@
 //! ```
 //! # #![feature(min_adt_const_params, min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::tensor::make_tensor;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::{einsum, int_tuple};
+//! use noodte::tensor::make_tensor;
+//! use noodte::integer::Int;
+//! use noodte::{einsum, int_tuple};
 //!
 //! let a_buf = [1i32, 2, 3, 4, 5, 6];
 //! let b_buf = [1i32, 2, 3, 4, 5, 6, 7, 8];
@@ -54,9 +54,9 @@
 //! ```compile_fail,E0080
 //! # #![feature(min_adt_const_params, min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::tensor::make_tensor;
-//! use noodle_cute::{einsum, int_tuple};
+//! use noodte::integer::Int;
+//! use noodte::tensor::make_tensor;
+//! use noodte::{einsum, int_tuple};
 //!
 //! let a_buf = [0i32; 12];
 //! let b_buf = [0i32; 8];
@@ -72,9 +72,9 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_adt_const_params, min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::tensor::make_tensor;
-//! use noodle_cute::{einsum, int_tuple};
+//! use noodte::integer::Int;
+//! use noodte::tensor::make_tensor;
+//! use noodte::{einsum, int_tuple};
 //!
 //! let a_buf = [0i32; 15];
 //! let b_buf = [0i32; 24];
@@ -1009,16 +1009,16 @@ where
 /// ```
 /// # #![feature(min_adt_const_params, min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tensor::make_tensor;
-/// use noodle_cute::{einsum, int_tuple};
+/// use noodte::integer::Int;
+/// use noodte::tensor::make_tensor;
+/// use noodte::{einsum, int_tuple};
 ///
 /// let a_buf = [1i32, 2, 3];
 /// let b_buf = [4i32, 5, 6];
 /// let mut c_buf = [0i32; 1];
 /// let a = make_tensor(&a_buf, Int::<3>);
 /// let b = make_tensor(&b_buf, Int::<3>);
-/// let mut c = make_tensor(&mut c_buf, noodle_cute::tuple::Nil);
+/// let mut c = make_tensor(&mut c_buf, noodte::tuple::Nil);
 /// einsum!("i,i->", a, b, &mut c);
 /// assert_eq!(c_buf[0], 1 * 4 + 2 * 5 + 3 * 6);
 /// ```

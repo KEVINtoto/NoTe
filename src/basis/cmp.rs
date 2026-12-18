@@ -18,7 +18,7 @@
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
 //! use core::cmp::Ordering;
-//! use noodle_cute::{basis::{basis_eq, colex_cmp, static_colex_cmp}, basis_tuple, e, integer::Int};
+//! use noodte::{basis::{basis_eq, colex_cmp, static_colex_cmp}, basis_tuple, e, integer::Int};
 //!
 //! assert!(basis_eq(e![0] + 0i32 * e![1], e![0]));
 //! assert_eq!(colex_cmp(basis_tuple![100i32, 2i32], basis_tuple![1i32, 3i32]), Ordering::Less);
@@ -596,7 +596,7 @@ where
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{basis::colex_cmp, e};
+/// use noodte::{basis::colex_cmp, e};
 /// let _ = colex_cmp(e![0], e![0, 1]);
 /// ```
 ///
@@ -605,7 +605,7 @@ where
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{basis::colex_cmp, e};
+/// use noodte::{basis::colex_cmp, e};
 /// let _ = colex_cmp(0i32, e![0]);
 /// ```
 pub const fn colex_cmp<L, R>(lhs: L, rhs: R) -> Ordering

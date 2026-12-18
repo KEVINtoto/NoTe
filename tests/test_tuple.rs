@@ -12,10 +12,10 @@ use core::ops::Bound as CoreBound;
 use std::cell::{Cell, RefCell};
 use std::panic::catch_unwind;
 
-use noodle_cute::integer::{ArithAdd, ArithMul, Int, Integer, Product, Sum, add, ge, int, lt, mul};
-use noodle_cute::slice::{Bound, ResolvedSlice, Slice};
-use noodle_cute::tuple::*;
-use noodle_cute::{int_tuple, mode, slice, slices, tuple, walk_mode};
+use noodte::integer::{ArithAdd, ArithMul, Int, Integer, Product, Sum, add, ge, int, lt, mul};
+use noodte::slice::{Bound, ResolvedSlice, Slice};
+use noodte::tuple::*;
+use noodte::{int_tuple, mode, slice, slices, tuple, walk_mode};
 
 const I32_MIN: int = int::MIN;
 const I32_MAX: int = int::MAX;

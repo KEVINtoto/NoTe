@@ -26,9 +26,9 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let a = Layout::new(
 //!     int_tuple![Int::<3>, (Int::<2>, Int::<4>)],
@@ -104,9 +104,9 @@ pub const trait IsLayout: Copy {
 ///
 /// ```
 /// # #![feature(const_trait_impl)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::{Layout, is_layout};
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::layout::{Layout, is_layout};
 ///
 /// let layout = Layout::from_shape(int_tuple![Int::<4>, Int::<8>]);
 /// assert!(is_layout(&layout));
@@ -133,9 +133,9 @@ pub type AppendedLayout<S, D, S2, D2> = Layout<
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
 ///
 /// let a = Layout::new(
 ///     int_tuple![Int::<3>, (Int::<2>, Int::<4>)],
@@ -217,10 +217,10 @@ pub const fn get_flat_coord<L: [const] GetFlatCoord<I>, I>(layout: &L, index: I)
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::basis::as_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::make_identity_layout;
-/// use noodle_cute::int_tuple;
+/// use noodte::basis::as_tuple;
+/// use noodte::integer::Int;
+/// use noodte::layout::make_identity_layout;
+/// use noodte::int_tuple;
 ///
 /// let id = make_identity_layout(int_tuple![Int::<3>, Int::<4>]);
 /// assert_eq!(as_tuple(id(1i32, 2i32)), int_tuple![1i32, 2i32]);
@@ -657,9 +657,9 @@ where
     /// ```
     /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
     /// # #![allow(incomplete_features)]
-    /// use noodle_cute::int_tuple;
-    /// use noodle_cute::integer::Int;
-    /// use noodle_cute::layout::Layout;
+    /// use noodte::int_tuple;
+    /// use noodte::integer::Int;
+    /// use noodte::layout::Layout;
     ///
     /// let l = Layout::from_shape_right(int_tuple![Int::<3>, (Int::<2>, Int::<4>)]);
     /// assert_eq!(l.stride, int_tuple![Int::<8>, (Int::<4>, Int::<1>)]);
@@ -1056,9 +1056,9 @@ impl<S: core::fmt::Display, D: core::fmt::Display> core::fmt::Display for Layout
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::{int_tuple, make_layout};
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::{int_tuple, make_layout};
 ///
 /// let a = Layout::new(Int::<3>, Int::<1>);
 /// let b = Layout::new(Int::<4>, Int::<3>);

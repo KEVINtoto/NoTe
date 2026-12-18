@@ -34,11 +34,11 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algorithm::{copy, copy_plan};
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::tensor::make_tensor;
+//! use noodte::algorithm::{copy, copy_plan};
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::tensor::make_tensor;
 //!
 //! let src_buf = [0i32, 1, 2, 3, 4, 5, 6, 7];
 //! let mut dst_buf = [0i32; 8];
@@ -76,10 +76,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algorithm::copy;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::tensor::make_tensor;
+//! use noodte::algorithm::copy;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::tensor::make_tensor;
 //!
 //! let src_buf = [0i32, 1, 2, 3];
 //! let mut dst_buf = [0i32; 1];
@@ -93,7 +93,7 @@
 //! ```compile_fail,E0080
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::{algorithm::copy_plan, integer::Int, int_tuple, layout::Layout, tensor::{Tensor, ImplicitAccessor}};
+//! use noodte::{algorithm::copy_plan, integer::Int, int_tuple, layout::Layout, tensor::{Tensor, ImplicitAccessor}};
 //! let shape = int_tuple![Int::<2>, Int::<2>];
 //! let source = Tensor::new(ImplicitAccessor::new(0i32), Layout::new(shape, int_tuple![Int::<1>, Int::<2>]));
 //! let dest = Tensor::new(ImplicitAccessor::new(0i32), Layout::new(shape, int_tuple![Int::<1>, Int::<1>]));
@@ -105,7 +105,7 @@
 //! ```compile_fail,E0080
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::{algorithm::copy_plan, integer::Int, int_tuple, layout::Layout, tensor::{Tensor, ImplicitAccessor}};
+//! use noodte::{algorithm::copy_plan, integer::Int, int_tuple, layout::Layout, tensor::{Tensor, ImplicitAccessor}};
 //! let shape = int_tuple![Int::<2>, Int::<2>];
 //! let source = Tensor::new(ImplicitAccessor::new(0i32), Layout::new(shape, int_tuple![Int::<1>, Int::<-1>]));
 //! let dest = Tensor::new(ImplicitAccessor::new(0i32), Layout::new(shape, int_tuple![Int::<0>, Int::<0>]));
@@ -117,9 +117,9 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algorithm::copy;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::tensor::make_tensor;
+//! use noodte::algorithm::copy;
+//! use noodte::integer::Int;
+//! use noodte::tensor::make_tensor;
 //!
 //! let src_buf = [0i32; 4];
 //! let mut dst_buf = [0i32; 8];

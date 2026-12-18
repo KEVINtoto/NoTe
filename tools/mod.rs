@@ -1,7 +1,7 @@
 //! Text, standalone SVG, and interactive HTML views of CuTe layouts and tensors.
 //!
 //! This standalone `no_std`-compatible visualization module lives under `tools/`
-//! outside the core `noodle_cute` library crate and is included via
+//! outside the core `noodte` library crate and is included via
 //! `#[path = "../tools/mod.rs"] mod visualization;` by examples and tests.
 //!
 //! # Main Interfaces
@@ -23,15 +23,15 @@
 
 use core::fmt::{self, Display, Write};
 
-use noodle_cute::basis::{AsTuple, BasisCombination, BasisPath, BasisTerm, BasisTuple};
-use noodle_cute::f2::{F2, F2Scalar};
-use noodle_cute::int_tuple;
-use noodle_cute::integer::{Int, int, mul, uint};
-use noodle_cute::layout::Layout;
-use noodle_cute::shape::{IndexToCoord, Shape, crd2idx, idx2crd};
-use noodle_cute::stride::{InnerProduct, Stride};
-use noodle_cute::tensor::{Accessor, LinearOffset, Tensor};
-use noodle_cute::tuple::{Nil, Til, Tuple};
+use noodte::basis::{AsTuple, BasisCombination, BasisPath, BasisTerm, BasisTuple};
+use noodte::f2::{F2, F2Scalar};
+use noodte::int_tuple;
+use noodte::integer::{Int, int, mul, uint};
+use noodte::layout::Layout;
+use noodte::shape::{IndexToCoord, Shape, crd2idx, idx2crd};
+use noodte::stride::{InnerProduct, Stride};
+use noodte::tensor::{Accessor, LinearOffset, Tensor};
+use noodte::tuple::{Nil, Til, Tuple};
 
 mod html;
 mod svg;

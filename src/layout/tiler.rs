@@ -14,9 +14,9 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::{Layout, tiler_to_layout};
-//! use noodle_cute::{e, int_tuple, tuple};
+//! use noodte::integer::Int;
+//! use noodte::layout::{Layout, tiler_to_layout};
+//! use noodte::{e, int_tuple, tuple};
 //!
 //! assert_eq!(
 //!     tiler_to_layout(int_tuple![Int::<4>, Int::<5>]),
@@ -275,9 +275,9 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::{Layout, tiler_to_layout};
-/// use noodle_cute::{e, int_tuple, tuple};
+/// use noodte::integer::Int;
+/// use noodte::layout::{Layout, tiler_to_layout};
+/// use noodte::{e, int_tuple, tuple};
 ///
 /// assert_eq!(
 ///     tiler_to_layout(int_tuple![Int::<4>, Int::<5>]),

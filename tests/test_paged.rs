@@ -1,5 +1,5 @@
-use noodle_cute::tensor::SliceAccessor;
-use noodle_cute::tensor::paged::{PageSegment, PageTable};
+use noodte::tensor::SliceAccessor;
+use noodte::tensor::paged::{PageSegment, PageTable};
 
 #[test]
 fn segments_stop_at_page_and_sequence_boundaries() {

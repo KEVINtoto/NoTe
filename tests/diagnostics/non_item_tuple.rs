@@ -7,8 +7,8 @@
 )]
 #![allow(incomplete_features)]
 
-use noodle_cute::integer::Int;
-use noodle_cute::layout::Layout;
+use noodte::integer::Int;
+use noodte::layout::Layout;
 
 fn main() {
     let _ = Layout::new((), Int::<1>);

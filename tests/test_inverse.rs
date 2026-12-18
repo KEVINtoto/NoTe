@@ -10,15 +10,15 @@
 use core::fmt::Debug;
 use core::mem::size_of_val;
 
-use noodle_cute::algebra::composition::composition;
-use noodle_cute::algebra::inverse::{LeftInverse, RightInverse, left_inverse, right_inverse};
-use noodle_cute::basis::{BasisCombination, BasisTerm, IntoColexTerms, MergeEq, basis_eq};
-use noodle_cute::integer::{Int, Integer, eq as int_eq, int};
-use noodle_cute::layout::{Coprofile, Layout, tiler_to_layout};
-use noodle_cute::shape::{IndexToCoord, Shape};
-use noodle_cute::stride::{InnerProduct, Stride};
-use noodle_cute::tuple::{Item, Nil, Til, WeaklyCongruent};
-use noodle_cute::{e, int_tuple, make_layout, mode, tuple};
+use noodte::algebra::composition::composition;
+use noodte::algebra::inverse::{LeftInverse, RightInverse, left_inverse, right_inverse};
+use noodte::basis::{BasisCombination, BasisTerm, IntoColexTerms, MergeEq, basis_eq};
+use noodte::integer::{Int, Integer, eq as int_eq, int};
+use noodte::layout::{Coprofile, Layout, tiler_to_layout};
+use noodte::shape::{IndexToCoord, Shape};
+use noodte::stride::{InnerProduct, Stride};
+use noodte::tuple::{Item, Nil, Til, WeaklyCongruent};
+use noodte::{e, int_tuple, make_layout, mode, tuple};
 
 // Post-condition checkers mirroring `test_inverse_right.py` & `test_inverse_left.py`
 

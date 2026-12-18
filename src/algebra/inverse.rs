@@ -58,10 +58,10 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::inverse::{left_inverse, right_inverse};
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::algebra::inverse::{left_inverse, right_inverse};
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! // Contiguous bijection: right_inverse == left_inverse
 //! let col = Layout::new(int_tuple![Int::<4>, Int::<8>], int_tuple![Int::<1>, Int::<4>]);
@@ -84,10 +84,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::inverse::left_inverse;
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::algebra::inverse::left_inverse;
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let _ = left_inverse(Layout::new(
 //!     int_tuple![Int::<63>, Int::<2>],
@@ -98,10 +98,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::inverse::left_inverse;
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::algebra::inverse::left_inverse;
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let _ = left_inverse(Layout::new(
 //!     int_tuple![Int::<2>, Int::<3>],
@@ -114,10 +114,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::inverse::left_inverse;
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::algebra::inverse::left_inverse;
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let _ = left_inverse(Layout::new(
 //!     int_tuple![Int::<2>, Int::<2>],
@@ -130,9 +130,9 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::inverse::left_inverse;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::algebra::inverse::left_inverse;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let _ = left_inverse(Layout::new(Int::<4>, Int::<-2>));
 //! ```
@@ -142,9 +142,9 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::inverse::right_inverse;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::algebra::inverse::right_inverse;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let _ = right_inverse(Layout::new(Int::<0>, Int::<1>));
 //! ```
@@ -152,9 +152,9 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::inverse::left_inverse;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::algebra::inverse::left_inverse;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let _ = left_inverse(Layout::new(Int::<0>, Int::<0>));
 //! ```
@@ -164,10 +164,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::inverse::right_inverse;
-//! use noodle_cute::e;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
+//! use noodte::algebra::inverse::right_inverse;
+//! use noodte::e;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
 //!
 //! let _ = right_inverse(Layout::new(Int::<4>, e![0] + e![1]));
 //! ```
@@ -175,10 +175,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::inverse::left_inverse;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::{e, int_tuple, tuple};
+//! use noodte::algebra::inverse::left_inverse;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::{e, int_tuple, tuple};
 //!
 //! let _ = left_inverse(Layout::new(
 //!     int_tuple![Int::<2>, Int::<3>],
@@ -2717,11 +2717,11 @@ impl<S, D> Layout<S, D> {
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::algebra::right_inverse;
-/// use noodle_cute::f2::f2;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::{int_tuple, tuple};
+/// use noodte::algebra::right_inverse;
+/// use noodte::f2::f2;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::{int_tuple, tuple};
 ///
 /// let _ = right_inverse(Layout::new(
 ///     int_tuple![Int::<4>, Int::<4>],
@@ -2740,10 +2740,10 @@ pub const fn right_inverse<A: [const] RightInverse>(a: A) -> A::Output {
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::algebra::left_inverse;
-/// use noodle_cute::f2::f2;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
+/// use noodte::algebra::left_inverse;
+/// use noodte::f2::f2;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
 ///
 /// let _ = left_inverse(Layout::new(Int::<8>, f2(Int::<2>)));
 /// ```

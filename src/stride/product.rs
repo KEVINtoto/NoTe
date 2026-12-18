@@ -17,9 +17,9 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::int_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::stride::{idx2crd_with_stride, inner_product, prefix_product, suffix_product};
+//! use noodte::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::stride::{idx2crd_with_stride, inner_product, prefix_product, suffix_product};
 //!
 //! let shape = int_tuple![Int::<3>, (Int::<2>, Int::<4>)];
 //! assert_eq!(prefix_product(shape), int_tuple![Int::<1>, (Int::<3>, Int::<6>)]);
@@ -60,10 +60,10 @@ use super::{Accumulate, StrideMul};
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::stride::InnerProduct;
-/// use noodle_cute::tuple::Nil;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::stride::InnerProduct;
+/// use noodte::tuple::Nil;
 ///
 /// // Nil inner product preserves accumulator:
 /// assert_eq!(Nil.inner_product(Nil, Int::<0>), Int::<0>);
@@ -131,8 +131,8 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::stride::inner_product;
+/// use noodte::int_tuple;
+/// use noodte::stride::inner_product;
 ///
 /// // Memory offset calculation:
 /// let crd = int_tuple![2i32, 3i32];
@@ -148,7 +148,7 @@ pub const fn inner_product<S: [const] InnerProduct<D>, D>(coord: S, stride: D) -
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{integer::Int, stride::IntegerOffset};
+/// use noodte::{integer::Int, stride::IntegerOffset};
 /// let _ = Int::<2>.integer_offset(Int::<2_147_483_647>);
 /// ```
 pub const trait IntegerOffset<D>: Copy {
@@ -305,9 +305,9 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::stride::PrefixProduct;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::stride::PrefixProduct;
 ///
 /// let s = int_tuple![Int::<3>, Int::<4>];
 /// let strd = s.prefix_product(Int::<1>);
@@ -339,10 +339,10 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::basis::{Mode, ScaledBasis};
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::stride::prefix_product_with;
-/// use noodle_cute::{int_tuple, tuple};
+/// use noodte::basis::{Mode, ScaledBasis};
+/// use noodte::integer::Int;
+/// use noodte::stride::prefix_product_with;
+/// use noodte::{int_tuple, tuple};
 ///
 /// // Prefix product starting at stride 2: (4, 8) -> (2, 8)
 /// let s = int_tuple![Int::<4>, Int::<8>];
@@ -368,9 +368,9 @@ pub const fn prefix_product_with<S: [const] PrefixProduct<Init>, Init>(
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::stride::prefix_product;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::stride::prefix_product;
 ///
 /// let s = int_tuple![Int::<3>, (Int::<2>, Int::<4>)];
 /// let d = prefix_product(s);
@@ -536,9 +536,9 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::stride::suffix_product_with;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::stride::suffix_product_with;
 ///
 /// let s = int_tuple![Int::<4>, Int::<8>];
 /// assert_eq!(suffix_product_with(s, Int::<2>), int_tuple![Int::<16>, Int::<2>]);
@@ -557,9 +557,9 @@ pub const fn suffix_product_with<S: [const] SuffixProduct<Init>, Init>(
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::stride::suffix_product;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::stride::suffix_product;
 ///
 /// let s = int_tuple![Int::<3>, (Int::<2>, Int::<4>)];
 /// assert_eq!(suffix_product(s), int_tuple![Int::<8>, (Int::<4>, Int::<1>)]);
@@ -623,9 +623,9 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::stride::idx2crd_with_stride;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::stride::idx2crd_with_stride;
 ///
 /// let shape = int_tuple![Int::<2>, (Int::<2>, Int::<3>)];
 /// let stride = int_tuple![Int::<1>, (Int::<2>, Int::<4>)];

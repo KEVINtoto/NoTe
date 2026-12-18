@@ -10,15 +10,15 @@
 use core::fmt::Debug;
 use core::mem::size_of_val;
 
-use noodle_cute::algebra::composition::composition;
-use noodle_cute::algebra::nullspace::{Nullspace, nullspace};
-use noodle_cute::basis::{BasisCombination, BasisTerm, IntoColexTerms, MergeEq, basis_eq};
-use noodle_cute::integer::{Int, Integer, eq as int_eq, int};
-use noodle_cute::layout::{Layout, tiler_to_layout};
-use noodle_cute::shape::{IndexToCoord, Shape};
-use noodle_cute::stride::{InnerProduct, Stride};
-use noodle_cute::tuple::{Nil, Til};
-use noodle_cute::{e, int_tuple, mode, tuple};
+use noodte::algebra::composition::composition;
+use noodte::algebra::nullspace::{Nullspace, nullspace};
+use noodte::basis::{BasisCombination, BasisTerm, IntoColexTerms, MergeEq, basis_eq};
+use noodte::integer::{Int, Integer, eq as int_eq, int};
+use noodte::layout::{Layout, tiler_to_layout};
+use noodte::shape::{IndexToCoord, Shape};
+use noodte::stride::{InnerProduct, Stride};
+use noodte::tuple::{Nil, Til};
+use noodte::{e, int_tuple, mode, tuple};
 
 type PairLayout<S0, S1, D0, D1> = Layout<Til<S0, Til<S1, Nil>>, Til<D0, Til<D1, Nil>>>;
 

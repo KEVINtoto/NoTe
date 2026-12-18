@@ -14,10 +14,10 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::basis::{Mode, ScaledBasis};
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::stride::{Accumulate, ScaleStride, StrideMul};
-//! use noodle_cute::tuple::{Nil, Til};
+//! use noodte::basis::{Mode, ScaledBasis};
+//! use noodte::integer::Int;
+//! use noodte::stride::{Accumulate, ScaleStride, StrideMul};
+//! use noodte::tuple::{Nil, Til};
 //!
 //! assert_eq!(Int::<3>.stride_mul(Int::<4>), Int::<12>);
 //! let b0 = ScaledBasis::<Int<1>, Mode<0>>::new(Int::<1>);
@@ -64,9 +64,9 @@ use crate::tuple::{Item, Leaf, Nil, Til, TransformLeaf, TransformLeafFunctor};
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::basis::{Mode, ScaledBasis};
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::stride::StrideMul;
+/// use noodte::basis::{Mode, ScaledBasis};
+/// use noodte::integer::Int;
+/// use noodte::stride::StrideMul;
 ///
 /// // Integer multiplication: 3 * 4 = 12
 /// assert_eq!(Int::<3>.stride_mul(Int::<4>), Int::<12>);
@@ -158,10 +158,10 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::basis::{Mode, ScaledBasis};
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::stride::Accumulate;
-/// use noodle_cute::tuple::Nil;
+/// use noodte::basis::{Mode, ScaledBasis};
+/// use noodte::integer::Int;
+/// use noodte::stride::Accumulate;
+/// use noodte::tuple::Nil;
 ///
 /// let b0 = ScaledBasis::<Int<1>, Mode<0>>::new(Int::<1>);
 ///
@@ -527,10 +527,10 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::basis::{Mode, ScaledBasis};
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::stride::ScaleBasisFunctor;
-/// use noodle_cute::tuple::TransformLeafFunctor;
+/// use noodte::basis::{Mode, ScaledBasis};
+/// use noodte::integer::Int;
+/// use noodte::stride::ScaleBasisFunctor;
+/// use noodte::tuple::TransformLeafFunctor;
 ///
 /// // ScaleBasisFunctor with unit basis: turns integer into ScaledBasis
 /// let f_basis = ScaleBasisFunctor(ScaledBasis::<Int<1>, Mode<0>>::new(Int::<1>));
@@ -682,10 +682,10 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::basis::{Mode, ScaledBasis};
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::stride::ScaleStride;
-/// use noodle_cute::tuple::{Nil, Til};
+/// use noodte::basis::{Mode, ScaledBasis};
+/// use noodte::integer::Int;
+/// use noodte::stride::ScaleStride;
+/// use noodte::tuple::{Nil, Til};
 ///
 /// let s = Til::new(
 ///     ScaledBasis::<Int<2>, Mode<0>>::new(Int::<2>),

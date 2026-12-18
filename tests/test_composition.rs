@@ -7,13 +7,13 @@
 )]
 #![allow(incomplete_features)]
 
-use noodle_cute::algebra::composition::{Composition, composition};
-use noodle_cute::basis::basis_eq;
-use noodle_cute::integer::{Int, int};
-use noodle_cute::layout::{Layout, tiler_to_layout};
-use noodle_cute::shape::compatible;
-use noodle_cute::tuple::Nil;
-use noodle_cute::{e, int_tuple, make_layout, tuple};
+use noodte::algebra::composition::{Composition, composition};
+use noodte::basis::basis_eq;
+use noodte::integer::{Int, int};
+use noodte::layout::{Layout, tiler_to_layout};
+use noodte::shape::compatible;
+use noodte::tuple::Nil;
+use noodte::{e, int_tuple, make_layout, tuple};
 
 #[test]
 fn test_composition_rank1_base() {

@@ -21,8 +21,8 @@
 //! ```
 //! # #![feature(const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::{slice, slices};
-//! use noodle_cute::slice::{ResolvedSlice, Slice};
+//! use noodte::{slice, slices};
+//! use noodte::slice::{ResolvedSlice, Slice};
 //!
 //! const S: Slice = slice!([1..5] : 2);
 //! assert_eq!(S.resolve(10), Some(ResolvedSlice { start: 1, step: 2, len: 2 }));
@@ -353,8 +353,8 @@ impl_slice_from_range!(
 /// ```
 /// # #![feature(const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::slice;
-/// use noodle_cute::slice::{Bound, Slice};
+/// use noodte::slice;
+/// use noodte::slice::{Bound, Slice};
 ///
 /// const S: Slice = slice!([1..5] : 2);
 /// assert_eq!(S, Slice::new(1..5, 2));
@@ -377,8 +377,8 @@ macro_rules! slice {
 /// ```
 /// # #![feature(const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::slices;
-/// use noodle_cute::slice::Slice;
+/// use noodte::slices;
+/// use noodte::slice::Slice;
 ///
 /// const S: [Slice; 3] = slices!(1..4, ..: -1, -2);
 /// assert_eq!(S[1].step, -1);

@@ -53,11 +53,11 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::coalesce::{Coalesce, coalesce, coalesce_extended};
-//! use noodle_cute::basis::{Mode, ScaledBasis};
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::{int_tuple, tuple};
+//! use noodte::algebra::coalesce::{Coalesce, coalesce, coalesce_extended};
+//! use noodte::basis::{Mode, ScaledBasis};
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::{int_tuple, tuple};
 //!
 //! // 1. Merging contiguous modes: (2, 4):(1, 2) -> 8:1
 //! let l = Layout::new(
@@ -496,11 +496,11 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::algebra::coalesce::Coalesce;
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::tuple::{Nil, Til};
+/// use noodte::algebra::coalesce::Coalesce;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::tuple::{Nil, Til};
 ///
 /// const L: Layout<
 ///     Til<Int<2>, Til<Int<4>, Nil>>,
@@ -519,9 +519,9 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
 ///
 /// let l = Layout::new(
 ///     int_tuple![Int::<2>, Int::<1>],
@@ -537,9 +537,9 @@ where
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
 ///
 /// let _ = Layout::new(
 ///     int_tuple![Int::<2>, Int::<2_147_483_647>],

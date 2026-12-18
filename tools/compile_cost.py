@@ -95,7 +95,7 @@ def cargo(phase, crate_dir, manifest, target, host, env):
     expected_fresh = phase.endswith("noop")
     if artifacts["workload"]["fresh"] != expected_fresh:
         raise RuntimeError(f"{phase}: unexpected downstream artifact reuse")
-    if artifacts["noodle_cute"]["fresh"] != (not phase.endswith("clean")):
+    if artifacts["noodte"]["fresh"] != (not phase.endswith("clean")):
         raise RuntimeError(f"{phase}: unexpected dependency artifact reuse")
     return elapsed, artifacts["workload"].get("executable")
 
@@ -172,11 +172,11 @@ def main():
         main_rs = crate / "main.rs"
         manifest = crate / "Cargo.toml"
         manifest.write_text(
-            '[package]\nname = "noodle-cute-compile-cost"\nversion = "0.0.0"\n'
+            '[package]\nname = "noodte-compile-cost"\nversion = "0.0.0"\n'
             'edition = "2024"\nautobins = false\n[workspace]\n'
             '[[bin]]\nname = "workload"\npath = "main.rs"\n'
             "[dependencies]\n"
-            f'noodle-cute = {{ path = {json.dumps(ROOT.as_posix())} }}\n'
+            f'noodte = {{ path = {json.dumps(ROOT.as_posix())} }}\n'
             "[profile.dev]\nincremental = false\n"
             "[profile.release]\nincremental = false\ncodegen-units = 1\n"
             'lto = false\ndebug = 0\nstrip = "symbols"\n'

@@ -1,6 +1,6 @@
 //! Downstream compilation diagnostics contract tests.
 //!
-//! Builds an isolated downstream crate depending on `noodle-cute` via path dependency and
+//! Builds an isolated downstream crate depending on `noodte` via path dependency and
 //! checks both valid downstream usage and compile-time error messages (`E0277`, `E0080`, etc.),
 //! ensuring `#[diagnostic::on_unimplemented]` messages stay clear and do not leak internal
 //! helper types.
@@ -130,7 +130,7 @@ fn downstream_diagnostics_report_the_expected_failure_reasons() {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let timestamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
     let fixture = FixtureCrate(std::env::temp_dir().join(format!(
-        "noodle-cute-diagnostics-{}-{}",
+        "noodte-diagnostics-{}-{}",
         process::id(),
         timestamp.as_nanos()
     )));
@@ -147,8 +147,8 @@ fn downstream_diagnostics_report_the_expected_failure_reasons() {
     }
 
     let mut manifest = format!(
-        "[package]\nname = \"noodle-cute-diagnostics\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\
-         [workspace]\n[dependencies]\nnoodle-cute = {{ path = {:?} }}\n",
+        "[package]\nname = \"noodte-diagnostics\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\
+         [workspace]\n[dependencies]\nnoodte = {{ path = {:?} }}\n",
         manifest_dir
     );
     for case in &cases {

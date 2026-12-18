@@ -14,20 +14,20 @@
 use core::marker::PhantomData;
 use core::sync::atomic::{AtomicI32, Ordering};
 
-use noodle_cute::algorithm::atom::{
+use noodte::algorithm::atom::{
     CopyAtom, CopyLayout, CopyTraits, MmaAtom, MmaTraits, UniversalCopy, UniversalFma,
     make_tiled_copy, make_tiled_copy_a, make_tiled_copy_b, make_tiled_copy_c, make_tiled_mma,
 };
-use noodle_cute::algorithm::{clear, copy, copy_if_with, copy_with, gemm_fma, gemm_mma};
-use noodle_cute::basis::as_tuple;
-use noodle_cute::integer::{Int, int};
-use noodle_cute::layout::Layout;
-use noodle_cute::swizzle::Swizzle;
-use noodle_cute::tensor::{
+use noodte::algorithm::{clear, copy, copy_if_with, copy_with, gemm_fma, gemm_mma};
+use noodte::basis::as_tuple;
+use noodte::integer::{Int, int};
+use noodte::layout::Layout;
+use noodte::swizzle::Swizzle;
+use noodte::tensor::{
     Accessor, AccessorBase, Tensor, identity_tensor, make_owned_tensor, make_tensor,
 };
-use noodle_cute::tuple::{Nil, Til};
-use noodle_cute::{f2, int_tuple, tuple};
+use noodte::tuple::{Nil, Til};
+use noodte::{f2, int_tuple, tuple};
 
 type P<A, B> = Til<A, Til<B, Nil>>;
 

@@ -14,14 +14,14 @@ extern crate test;
 
 use core::hint::black_box;
 
-use noodle_cute::algebra::{
+use noodte::algebra::{
     coalesce, complement_with, composition, logical_divide, logical_product, right_inverse,
 };
-use noodle_cute::integer::{Int, int, uint};
-use noodle_cute::layout::Layout;
-use noodle_cute::shape::row_major_idx2crd;
-use noodle_cute::tuple::{Nil, Til};
-use noodle_cute::{int_tuple, tuple};
+use noodte::integer::{Int, int, uint};
+use noodte::layout::Layout;
+use noodte::shape::row_major_idx2crd;
+use noodte::tuple::{Nil, Til};
+use noodte::{int_tuple, tuple};
 use test::Bencher;
 
 type Pair<A, B> = Til<A, Til<B, Nil>>;

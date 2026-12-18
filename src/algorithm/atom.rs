@@ -26,16 +26,16 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algorithm::{
+//! use noodte::algorithm::{
 //!     atom::{
 //!         CopyAtom, MmaAtom, UniversalCopy, UniversalFma, make_tiled_copy_c, make_tiled_mma,
 //!     },
 //!     copy_with,
 //! };
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::tensor::make_tensor;
-//! use noodle_cute::{int_tuple, tuple};
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::tensor::make_tensor;
+//! use noodte::{int_tuple, tuple};
 //!
 //! let mma = make_tiled_mma(
 //!     MmaAtom::<UniversalFma<f32>>::new(),

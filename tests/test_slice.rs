@@ -1,9 +1,9 @@
 #![feature(const_trait_impl)]
 #![allow(incomplete_features)]
 
-use noodle_cute::integer::int;
-use noodle_cute::slice::{Bound, ResolvedSlice, Slice};
-use noodle_cute::{slice, slices};
+use noodte::integer::int;
+use noodte::slice::{Bound, ResolvedSlice, Slice};
+use noodte::{slice, slices};
 
 use Bound::{Excluded, Included, Unbounded};
 

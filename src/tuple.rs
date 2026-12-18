@@ -29,8 +29,8 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::{tuple, walk_mode};
-//! use noodle_cute::tuple::{Flatten, Item, Nil, Til, TransformLeaf, TransformLeafFunctor};
+//! use noodte::{tuple, walk_mode};
+//! use noodte::tuple::{Flatten, Item, Nil, Til, TransformLeaf, TransformLeafFunctor};
 //!
 //! // The hierarchy (10, (20, 30), 40).
 //! let t = tuple!(10, (20i32, 30i32), 40i32);
@@ -87,7 +87,7 @@ pub use traversal::*;
 /// # Examples
 ///
 /// ```
-/// use noodle_cute::tuple::{Item, Nil, Til};
+/// use noodte::tuple::{Item, Nil, Til};
 ///
 /// assert_eq!((Nil::RANK, Nil::DEPTH, Nil::LEAVES), (0, 1, 0));
 /// let nested_empty = Til::new(Nil, Nil);
@@ -185,8 +185,8 @@ pub struct LeafProfile;
 /// `TupleProfile`, including the cons-cells that form the tail chain.
 ///
 /// ```
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tuple::{Item, LeafProfile, Nil, NilProfile, Til, TupleProfile};
+/// use noodte::integer::Int;
+/// use noodte::tuple::{Item, LeafProfile, Nil, NilProfile, Til, TupleProfile};
 ///
 /// fn require_profile<T: Item<Profile = P>, P>(_: T) {}
 /// type PairProfile = TupleProfile<LeafProfile, TupleProfile<LeafProfile, NilProfile>>;
@@ -207,8 +207,8 @@ pub struct TupleProfile<H, T>(PhantomData<(H, T)>);
 /// # Examples
 ///
 /// ```
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tuple::{Item, Nil, Til};
+/// use noodte::integer::Int;
+/// use noodte::tuple::{Item, Nil, Til};
 ///
 /// assert_eq!((i32::RANK, i32::DEPTH, i32::LEAVES), (1, 0, 1));
 /// assert_eq!(
@@ -434,7 +434,7 @@ impl<H: Item, T: Tuple> Til<H, T> {
     /// ```
     /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
     /// # #![allow(incomplete_features)]
-    /// use noodle_cute::tuple::{Nil, Til};
+    /// use noodte::tuple::{Nil, Til};
     ///
     /// let inner = Til::new(20i32, Til::new(30i32, Nil));
     /// let t = Til::new(10i32, Til::new(inner, Til::new(40i32, Nil)));
@@ -457,7 +457,7 @@ impl<H: Item, T: Tuple> Til<H, T> {
     /// ```
     /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
     /// # #![allow(incomplete_features)]
-    /// use noodle_cute::tuple::{Nil, Til};
+    /// use noodte::tuple::{Nil, Til};
     ///
     /// let inner = Til::new(
     ///     20i32,
@@ -482,7 +482,7 @@ impl<H: Item, T: Tuple> Til<H, T> {
     /// ```
     /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
     /// # #![allow(incomplete_features)]
-    /// use noodle_cute::tuple::{Nil, Til};
+    /// use noodte::tuple::{Nil, Til};
     ///
     /// let inner = Til::new(
     ///     20i32,
@@ -507,7 +507,7 @@ impl<H: Item, T: Tuple> Til<H, T> {
     /// ```
     /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
     /// # #![allow(incomplete_features)]
-    /// use noodle_cute::tuple::{Nil, Til};
+    /// use noodte::tuple::{Nil, Til};
     ///
     /// let inner = Til::new(
     ///     20i32,
@@ -575,8 +575,8 @@ where
 /// # Examples
 ///
 /// ```
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tuple::{Item, Nil, Til, WeaklyCongruent};
+/// use noodte::integer::Int;
+/// use noodte::tuple::{Item, Nil, Til, WeaklyCongruent};
 ///
 /// fn require<L: WeaklyCongruent<R>, R: Item>(_: &L, _: &R) {}
 /// require(
@@ -597,7 +597,7 @@ where
 /// A tuple-to-scalar comparison fails the relation.
 ///
 /// ```compile_fail,E0277
-/// use noodle_cute::tuple::{Item, Nil, Til, WeaklyCongruent};
+/// use noodte::tuple::{Item, Nil, Til, WeaklyCongruent};
 /// fn require<L: WeaklyCongruent<R>, R: Item>(_: &L, _: &R) {}
 /// require(&Til::new(3i32, Nil), &32i32);
 /// ```
@@ -605,7 +605,7 @@ where
 /// Different top-level ranks fail the relation.
 ///
 /// ```compile_fail,E0277
-/// use noodle_cute::tuple::{Item, Nil, Til, WeaklyCongruent};
+/// use noodte::tuple::{Item, Nil, Til, WeaklyCongruent};
 /// fn require<L: WeaklyCongruent<R>, R: Item>(_: &L, _: &R) {}
 /// require(
 ///     &Til::new(1i32, Til::new(2i32, Nil)),
@@ -616,13 +616,13 @@ where
 /// Comparisons from `Nil` to a nonempty tuple or scalar leaf fail the relation.
 ///
 /// ```compile_fail,E0277
-/// use noodle_cute::tuple::{Item, Nil, Til, WeaklyCongruent};
+/// use noodte::tuple::{Item, Nil, Til, WeaklyCongruent};
 /// fn require<L: WeaklyCongruent<R>, R: Item>(_: &L, _: &R) {}
 /// require(&Nil, &Til::new(1i32, Nil));
 /// ```
 ///
 /// ```compile_fail,E0277
-/// use noodle_cute::tuple::{Item, Nil, WeaklyCongruent};
+/// use noodte::tuple::{Item, Nil, WeaklyCongruent};
 /// fn require<L: WeaklyCongruent<R>, R: Item>(_: &L, _: &R) {}
 /// require(&Nil, &1i32);
 /// ```
@@ -630,7 +630,7 @@ where
 /// A comparison from a nonempty tuple to `Nil` fails the relation.
 ///
 /// ```compile_fail,E0277
-/// use noodle_cute::tuple::{Item, Nil, Til, WeaklyCongruent};
+/// use noodte::tuple::{Item, Nil, Til, WeaklyCongruent};
 /// fn require<L: WeaklyCongruent<R>, R: Item>(_: &L, _: &R) {}
 /// require(&Til::new(1i32, Nil), &Nil);
 /// ```
@@ -638,7 +638,7 @@ where
 /// Corresponding nested heads must coarsen in the same direction.
 ///
 /// ```compile_fail,E0277
-/// use noodle_cute::tuple::{Item, Nil, Til, WeaklyCongruent};
+/// use noodte::tuple::{Item, Nil, Til, WeaklyCongruent};
 /// fn require<L: WeaklyCongruent<R>, R: Item>(_: &L, _: &R) {}
 /// require(
 ///     &Til::new(Til::new(1i32, Nil), Nil),
@@ -660,8 +660,8 @@ const impl<L: Item, R: Item> WeaklyCongruent<R> for L where
 /// # Examples
 ///
 /// ```
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tuple::{Congruent, Item, Nil, Til};
+/// use noodte::integer::Int;
+/// use noodte::tuple::{Congruent, Item, Nil, Til};
 ///
 /// fn require<L: Congruent<R>, R: Item>(_: &L, _: &R) {}
 /// require(
@@ -676,7 +676,7 @@ const impl<L: Item, R: Item> WeaklyCongruent<R> for L where
 /// One-way coarsening is insufficient for congruence.
 ///
 /// ```compile_fail,E0277
-/// use noodle_cute::tuple::{Congruent, Item, Nil, Til};
+/// use noodte::tuple::{Congruent, Item, Nil, Til};
 /// fn require<L: Congruent<R>, R: Item>(_: &L, _: &R) {}
 /// require(
 ///     &Til::new(4i32, Nil),
@@ -687,7 +687,7 @@ const impl<L: Item, R: Item> WeaklyCongruent<R> for L where
 /// Equal ranks and leaf counts can have different nested structures.
 ///
 /// ```compile_fail,E0277
-/// use noodle_cute::tuple::{Congruent, Item, Nil, Til};
+/// use noodte::tuple::{Congruent, Item, Nil, Til};
 /// fn require<L: Congruent<R>, R: Item>(_: &L, _: &R) {}
 /// let left = Til::new(
 ///     Til::new(1i32, Til::new(2i32, Nil)),
@@ -718,9 +718,9 @@ where
 ///
 /// ```
 /// # #![feature(const_trait_impl, const_ops, const_cmp)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tuple;
-/// use noodle_cute::tuple::{Nil, Til};
+/// use noodte::integer::Int;
+/// use noodte::tuple;
+/// use noodte::tuple::{Nil, Til};
 ///
 /// const T: Til<Int<1>, Til<Til<Int<2>, Til<Int<3>, Nil>>, Nil>> =
 ///     tuple!(Int::<1>, (Int::<2>, Int::<3>));
@@ -769,9 +769,9 @@ macro_rules! tuple {
 /// # Examples
 ///
 /// ```
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tuple::{Nil, Til};
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::tuple::{Nil, Til};
 ///
 /// let t = int_tuple!(Int::<2>, (3i32, Int::<4>));
 /// assert_eq!(
@@ -797,8 +797,8 @@ macro_rules! int_tuple {
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{mode, tuple};
-/// use noodle_cute::tuple::{replace, select};
+/// use noodte::{mode, tuple};
+/// use noodte::tuple::{replace, select};
 ///
 /// let t = tuple!(10i32, (20i32, 30i32), 40i32);
 /// assert_eq!(select::<mode!(0, -1), _>(&t), tuple!(10i32, 40i32));
@@ -824,7 +824,7 @@ macro_rules! mode {
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::{tuple, walk_mode};
+/// use noodte::{tuple, walk_mode};
 ///
 /// let t = tuple!(10i32, (20i32, (30i32, 40i32)));
 /// assert_eq!(walk_mode!(t), t);

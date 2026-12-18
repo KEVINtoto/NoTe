@@ -9,26 +9,24 @@
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use noodle_cute::algebra::{
+use noodte::algebra::{
     Composition, LogicalDivide, LogicalDivideAt, ZippedDivide, ZippedDivideAt, blocked_product,
     coalesce, coalesce_extended, coalesce_with_profile, coalesce_z, composition,
     greatest_common_domain, logical_divide, logical_divide_at, zipped_divide, zipped_divide_at,
 };
-use noodle_cute::basis::{BasisTerm, ModeEnd, as_tuple, basis_eq};
-use noodle_cute::f2::f2;
-use noodle_cute::integer::{Int, int};
-use noodle_cute::layout::{Layout, is_layout};
-use noodle_cute::shape::{Shape, compatible, idx2crd, in_bounds, row_major_idx2crd};
-use noodle_cute::stride::linear_bounds;
-use noodle_cute::swizzle::Swizzle;
-use noodle_cute::tensor::{
+use noodte::basis::{BasisTerm, ModeEnd, as_tuple, basis_eq};
+use noodte::f2::f2;
+use noodte::integer::{Int, int};
+use noodte::layout::{Layout, is_layout};
+use noodte::shape::{Shape, compatible, idx2crd, in_bounds, row_major_idx2crd};
+use noodte::stride::linear_bounds;
+use noodte::swizzle::Swizzle;
+use noodte::tensor::{
     Accessor, AccessorOffset, CellAccessor, ImplicitAccessor, MutableAccessor, Ptr, SliceAccessor,
     Tensor, TransformAccessor, identity_tensor, is_tensor, local_tile, make_tensor,
 };
-use noodle_cute::tuple::{
-    LeafProfile, Nil, NilProfile, Til, TupleProfile, dice_by, select, slice_by,
-};
-use noodle_cute::{basis_tuple, int_tuple, mode, tuple};
+use noodte::tuple::{LeafProfile, Nil, NilProfile, Til, TupleProfile, dice_by, select, slice_by};
+use noodte::{basis_tuple, int_tuple, mode, tuple};
 
 // ------------------------------------------------------------------
 // Lower-layer helpers: slice_by, dice_by, idx2crd(..), Layout::offset_and_slice
@@ -70,7 +68,7 @@ fn test_tuple_slice_by_and_dice_by() {
         int_tuple![Int::<2>]
     );
 
-    const SLICED: noodle_cute::tuple::Til<Int<4>, Nil> =
+    const SLICED: noodte::tuple::Til<Int<4>, Nil> =
         slice_by(&tuple!(1i32, ..), &int_tuple![Int::<3>, Int::<4>]);
     assert_eq!(SLICED, int_tuple![Int::<4>]);
 }
@@ -528,11 +526,11 @@ fn test_implicit_accessor_passes_offset_through() {
     // Zero-padded origin equality (Int<0> == BasisCombination<Nil> == 0*e![0])
     assert_eq!(
         ImplicitAccessor::new(Int::<0>),
-        ImplicitAccessor::new(noodle_cute::basis::BasisCombination::zero())
+        ImplicitAccessor::new(noodte::basis::BasisCombination::zero())
     );
     assert_eq!(
         ImplicitAccessor::new(Int::<0>),
-        ImplicitAccessor::new(0i32 * noodle_cute::e![0])
+        ImplicitAccessor::new(0i32 * noodte::e![0])
     );
 }
 
@@ -855,7 +853,7 @@ fn test_identity_tensor_returns_coordinate() {
     }
 
     // Const evaluation of identity_tensor
-    const COORD: noodle_cute::tuple::Til<Int<1>, noodle_cute::tuple::Til<Int<2>, Nil>> = {
+    const COORD: noodte::tuple::Til<Int<1>, noodte::tuple::Til<Int<2>, Nil>> = {
         let id = identity_tensor(int_tuple![Int::<3>, Int::<4>]);
         as_tuple(id(Int::<1>, Int::<2>))
     };
@@ -980,7 +978,7 @@ fn test_local_tile_trailing_modes_and_integer_coord() {
     let grid = zipped_divide(id, int_tuple![Int::<4>, Int::<6>])
         .shape()
         .get::<1>();
-    for t_idx in 0..noodle_cute::shape::size(&grid) {
+    for t_idx in 0..noodte::shape::size(&grid) {
         assert_eq!(
             local_tile(id, int_tuple![Int::<4>, Int::<6>], t_idx),
             local_tile(id, int_tuple![Int::<4>, Int::<6>], idx2crd(t_idx, &grid))
@@ -1290,7 +1288,7 @@ fn row_major_index_rejects_coordinates_outside_domain() {
 
 #[test]
 fn row_major_index_spans_the_unsigned_domain() {
-    use noodle_cute::integer::uint;
+    use noodte::integer::uint;
     let shape = int_tuple![65536, 65536];
     assert_eq!(
         row_major_idx2crd(uint::MAX, &shape),

@@ -7,10 +7,10 @@
 )]
 #![allow(incomplete_features)]
 
-use noodle_cute::algebra::logical_product;
-use noodle_cute::integer::Int;
-use noodle_cute::layout::Layout;
-use noodle_cute::tuple::Nil;
+use noodte::algebra::logical_product;
+use noodte::integer::Int;
+use noodte::layout::Layout;
+use noodte::tuple::Nil;
 
 fn main() {
     let _ = logical_product(Nil, Layout::new(Int::<2>, Int::<1>));

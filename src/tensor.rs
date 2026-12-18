@@ -40,12 +40,12 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::coalesce;
-//! use noodle_cute::basis::as_tuple;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::tensor::{identity_tensor, local_tile, make_tensor};
-//! use noodle_cute::{int_tuple, tuple};
+//! use noodte::algebra::coalesce;
+//! use noodte::basis::as_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::tensor::{identity_tensor, local_tile, make_tensor};
+//! use noodte::{int_tuple, tuple};
 //!
 //! let mut buf = [0i32; 16];
 //! let layout = Layout::new(int_tuple![Int::<4>, Int::<4>], int_tuple![Int::<4>, Int::<1>]);
@@ -75,10 +75,10 @@
 //! ```compile_fail,E0271
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::tensor::make_tensor;
-//! use noodle_cute::{int_tuple, tuple};
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::tensor::make_tensor;
+//! use noodte::{int_tuple, tuple};
 //!
 //! let mut buf = [0i32; 16];
 //! let mut t = make_tensor(
@@ -94,9 +94,9 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::tensor::identity_tensor;
-//! use noodle_cute::{int_tuple, tuple};
+//! use noodte::integer::Int;
+//! use noodte::tensor::identity_tensor;
+//! use noodte::{int_tuple, tuple};
 //!
 //! let mut id = identity_tensor(int_tuple![Int::<3>, Int::<4>]);
 //! id.set(tuple!(1i32, 2i32), Int::<0>);
@@ -108,9 +108,9 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::tensor::{identity_tensor, local_tile};
-//! use noodle_cute::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::tensor::{identity_tensor, local_tile};
+//! use noodte::int_tuple;
 //!
 //! let id = identity_tensor(int_tuple![Int::<8>, Int::<12>]);
 //! let _ = local_tile(id, int_tuple![Int::<4>, Int::<6>], int_tuple![1i32]);
@@ -121,10 +121,10 @@
 //! ```compile_fail,E0308
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::tensor::local_tile;
-//! use noodle_cute::int_tuple;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::tensor::local_tile;
+//! use noodte::int_tuple;
 //!
 //! let layout = Layout::from_shape(int_tuple![Int::<8>, Int::<12>]);
 //! let _ = local_tile(layout, int_tuple![Int::<4>, Int::<6>], int_tuple![1i32, 1i32]);
@@ -135,9 +135,9 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::tensor::Tensor;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::tensor::Tensor;
 //!
 //! let _ = Tensor::new(false, Layout::from_shape(Int::<4>));
 //! ```
@@ -191,10 +191,10 @@ pub const trait IsTensor {
 ///
 /// ```
 /// # #![feature(const_trait_impl)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::tensor::{identity_tensor, is_tensor};
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::tensor::{identity_tensor, is_tensor};
 ///
 /// let t = identity_tensor(int_tuple![Int::<2>, Int::<2>]);
 /// let l = Layout::from_shape(int_tuple![Int::<2>, Int::<2>]);
@@ -526,10 +526,10 @@ impl<A: Display, L: Display> Display for Tensor<A, L> {
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::basis::as_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tensor::identity_tensor;
-/// use noodle_cute::int_tuple;
+/// use noodte::basis::as_tuple;
+/// use noodte::integer::Int;
+/// use noodte::tensor::identity_tensor;
+/// use noodte::int_tuple;
 ///
 /// let id = identity_tensor(int_tuple![Int::<3>, Int::<4>]);
 /// assert_eq!(as_tuple(id(1i32, 2i32)), int_tuple![1i32, 2i32]);
@@ -629,10 +629,10 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl, const_ops, const_cmp)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::tensor::make_tensor;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::tensor::make_tensor;
 ///
 /// let mut buf = [0.0f64; 16];
 /// let mut t = make_tensor(
@@ -655,10 +655,10 @@ where
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::tensor::make_tensor;
-/// use noodle_cute::{e, int_tuple, tuple};
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::tensor::make_tensor;
+/// use noodte::{e, int_tuple, tuple};
 ///
 /// let mut buf = [0.0f64; 4];
 /// let _ = make_tensor(
@@ -788,10 +788,10 @@ pub type OwnedTensorFilled<T, L> = Tensor<
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::tensor::{ArrayEngine, make_owned_tensor};
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::tensor::{ArrayEngine, make_owned_tensor};
 ///
 /// let layout = Layout::new(int_tuple![Int::<2>, Int::<3>], int_tuple![Int::<1>, Int::<4>]);
 /// let mut owned = make_owned_tensor::<i32, _>(layout);
@@ -806,9 +806,9 @@ pub type OwnedTensorFilled<T, L> = Tensor<
 /// ```compile_fail,E0080
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::tensor::make_owned_tensor;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::tensor::make_owned_tensor;
 ///
 /// let _ = make_owned_tensor::<i32, _>(Layout::new(Int::<4>, Int::<-1>));
 /// ```
@@ -818,9 +818,9 @@ pub type OwnedTensorFilled<T, L> = Tensor<
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::tensor::make_owned_tensor;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::tensor::make_owned_tensor;
 ///
 /// let _ = make_owned_tensor::<i32, _>(Layout::new(4i32, Int::<1>));
 /// ```
@@ -831,9 +831,9 @@ pub type OwnedTensorFilled<T, L> = Tensor<
 /// ```compile_fail,E0277
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::tensor::make_owned_tensor;
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::tensor::make_owned_tensor;
 ///
 /// let owned = make_owned_tensor::<i32, _>(int_tuple![Int::<2>, Int::<3>]);
 /// let _ = owned(.., 1i32);
@@ -870,10 +870,10 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::tensor::{ArrayEngine, make_tensor_like};
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::tensor::{ArrayEngine, make_tensor_like};
 ///
 /// let reference = Layout::new(
 ///     int_tuple![Int::<2>, Int::<2>, Int::<2>, Int::<2>],
@@ -905,10 +905,10 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::int_tuple;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::tensor::{ArrayEngine, make_fragment_like};
+/// use noodte::int_tuple;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::tensor::{ArrayEngine, make_fragment_like};
 ///
 /// let partition = Layout::new(
 ///     int_tuple![(Int::<2>, Int::<2>), Int::<4>, Int::<2>],

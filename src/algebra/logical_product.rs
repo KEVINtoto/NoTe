@@ -38,10 +38,10 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::logical_product::{blocked_product, logical_product, raked_product};
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::int_tuple;
+//! use noodte::algebra::logical_product::{blocked_product, logical_product, raked_product};
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::int_tuple;
 //!
 //! let tile = Layout::new(int_tuple![Int::<2>, Int::<5>], int_tuple![Int::<5>, Int::<1>]);
 //! let grid = Layout::new(int_tuple![Int::<3>, Int::<4>], int_tuple![Int::<1>, Int::<3>]);
@@ -85,10 +85,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::logical_product::logical_product;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::tuple::Nil;
+//! use noodte::algebra::logical_product::logical_product;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::tuple::Nil;
 //!
 //! let _ = logical_product(Nil, Layout::new(Int::<2>, Int::<1>));
 //! ```
@@ -96,11 +96,11 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::logical_product::logical_product_at;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::mode;
-//! use noodle_cute::tuple::Nil;
+//! use noodte::algebra::logical_product::logical_product_at;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::mode;
+//! use noodte::tuple::Nil;
 //!
 //! let _ = logical_product_at::<mode![1], _, _>(Nil, Layout::new(Int::<2>, Int::<1>));
 //! ```
@@ -110,10 +110,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::logical_product::logical_product;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::tuple;
+//! use noodte::algebra::logical_product::logical_product;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::tuple;
 //!
 //! let _ = logical_product(
 //!     Int::<6>,
@@ -124,10 +124,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::logical_product::logical_product;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::{int_tuple, tuple};
+//! use noodte::algebra::logical_product::logical_product;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::{int_tuple, tuple};
 //!
 //! let a = Layout::new(int_tuple![Int::<6>, Int::<4>], int_tuple![Int::<4>, Int::<1>]);
 //! let _ = logical_product(
@@ -145,10 +145,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::logical_product::logical_product_at;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::{int_tuple, mode};
+//! use noodte::algebra::logical_product::logical_product_at;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::{int_tuple, mode};
 //!
 //! let a = Layout::new(int_tuple![Int::<3>, Int::<5>], int_tuple![Int::<1>, Int::<20>]);
 //! let _ = logical_product_at::<mode![2], _, _>(a, Layout::new(Int::<4>, Int::<1>));
@@ -157,10 +157,10 @@
 //! ```compile_fail,E0080
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::logical_product::logical_product_at;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::{int_tuple, mode};
+//! use noodte::algebra::logical_product::logical_product_at;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::{int_tuple, mode};
 //!
 //! let a = Layout::new(int_tuple![Int::<3>, Int::<5>], int_tuple![Int::<1>, Int::<20>]);
 //! let _ = logical_product_at::<mode![-3], _, _>(a, Layout::new(Int::<4>, Int::<1>));
@@ -172,10 +172,10 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::logical_product::{blocked_product, raked_product};
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::int_tuple;
+//! use noodte::algebra::logical_product::{blocked_product, raked_product};
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::int_tuple;
 //!
 //! let bp = blocked_product(
 //!     Layout::from_shape(Int::<4>),
@@ -205,10 +205,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::logical_product::blocked_product;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::{int_tuple, tuple};
+//! use noodte::algebra::logical_product::blocked_product;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::{int_tuple, tuple};
 //!
 //! let tile = Layout::new(int_tuple![Int::<2>, Int::<5>], int_tuple![Int::<5>, Int::<1>]);
 //! let _ = blocked_product(tile, tuple![Int::<3>, Int::<4>]);
@@ -219,10 +219,10 @@
 //! ```compile_fail,E0277
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::algebra::logical_product::logical_product;
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::layout::Layout;
-//! use noodle_cute::int_tuple;
+//! use noodte::algebra::logical_product::logical_product;
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::int_tuple;
 //!
 //! let _ = logical_product(
 //!     Layout::new(int_tuple![Int::<4>, Int::<2>], int_tuple![Int::<1>, Int::<2>]),
@@ -937,10 +937,10 @@ impl<S, D> Layout<S, D> {
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::algebra::logical_product::logical_product;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::int_tuple;
+/// use noodte::algebra::logical_product::logical_product;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::int_tuple;
 ///
 /// let res = logical_product(
 ///     Layout::new(int_tuple![Int::<2>, Int::<2>], int_tuple![Int::<4>, Int::<1>]),
@@ -998,10 +998,10 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::algebra::logical_product::blocked_product;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::int_tuple;
+/// use noodte::algebra::logical_product::blocked_product;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::int_tuple;
 ///
 /// let tile = Layout::new(int_tuple![Int::<2>, Int::<5>], int_tuple![Int::<5>, Int::<1>]);
 /// let grid = Layout::new(int_tuple![Int::<3>, Int::<4>], int_tuple![Int::<1>, Int::<3>]);
@@ -1025,10 +1025,10 @@ where
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::algebra::logical_product::raked_product;
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::layout::Layout;
-/// use noodle_cute::int_tuple;
+/// use noodte::algebra::logical_product::raked_product;
+/// use noodte::integer::Int;
+/// use noodte::layout::Layout;
+/// use noodte::int_tuple;
 ///
 /// let tile = Layout::new(int_tuple![Int::<2>, Int::<5>], int_tuple![Int::<5>, Int::<1>]);
 /// let grid = Layout::new(int_tuple![Int::<3>, Int::<4>], int_tuple![Int::<1>, Int::<3>]);

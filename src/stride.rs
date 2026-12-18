@@ -36,10 +36,10 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::basis::{Mode, ScaledBasis};
-//! use noodle_cute::integer::Int;
-//! use noodle_cute::stride::{inner_product, prefix_product};
-//! use noodle_cute::{int_tuple, tuple};
+//! use noodte::basis::{Mode, ScaledBasis};
+//! use noodte::integer::Int;
+//! use noodte::stride::{inner_product, prefix_product};
+//! use noodte::{int_tuple, tuple};
 //!
 //! // 1. Computing default column-major compact strides: (3, 4) -> (1, 3)
 //! let s = int_tuple![Int::<3>, Int::<4>];
@@ -102,9 +102,9 @@ pub const fn same_path<P1: ComparePath<P2>, P2: BasisPath>() -> bool {
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
 /// use core::any::TypeId;
-/// use noodle_cute::basis::{Mode, ModeEnd, ScaledBasis};
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::stride::StrideScalar;
+/// use noodte::basis::{Mode, ModeEnd, ScaledBasis};
+/// use noodte::integer::Int;
+/// use noodte::stride::StrideScalar;
 ///
 /// // Ordinary integers have Path = ModeEnd
 /// assert_eq!(5i32.value(), 5i32);
@@ -173,11 +173,11 @@ const impl StrideScalar for BasisCombination<Nil> {
 /// ```
 /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 /// # #![allow(incomplete_features)]
-/// use noodle_cute::basis::{Mode, ScaledBasis};
-/// use noodle_cute::integer::Int;
-/// use noodle_cute::shape::Shape;
-/// use noodle_cute::stride::Stride;
-/// use noodle_cute::tuple::{Nil, Til};
+/// use noodte::basis::{Mode, ScaledBasis};
+/// use noodte::integer::Int;
+/// use noodte::shape::Shape;
+/// use noodte::stride::Stride;
+/// use noodte::tuple::{Nil, Til};
 ///
 /// fn check_stride<S: Shape, D: Stride<S>>(_: &S, _: &D) {}
 ///

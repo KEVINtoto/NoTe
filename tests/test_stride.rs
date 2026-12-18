@@ -2,20 +2,20 @@
 
 use core::any::TypeId;
 
-use noodle_cute::basis::{
+use noodte::basis::{
     Basis, BasisCombination, BasisPath, BasisTerm, Mode, ModeEnd, ScaledBasis, from_tuple,
 };
-use noodle_cute::integer::{Int, int};
-use noodle_cute::shape::Shape;
-use noodle_cute::stride::{
+use noodte::integer::{Int, int};
+use noodte::shape::Shape;
+use noodte::stride::{
     Accumulate, CodomainProfile, InnerProduct, PrefixProduct, ScaleBasisFunctor, ScaleStride,
     Stride, StrideMul, StrideScalar, coshape, inner_product, prefix_product, prefix_product_with,
     same_path,
 };
-use noodle_cute::tuple::{
+use noodte::tuple::{
     Congruent, Item, LeafProfile, Nil, NilProfile, Til, TransformLeafFunctor, TupleProfile,
 };
-use noodle_cute::{basis_tuple, e, int_tuple, mode, tuple};
+use noodte::{basis_tuple, e, int_tuple, mode, tuple};
 
 fn unit_basis<const M: int>() -> ScaledBasis<Int<1>, Mode<M>>
 where
@@ -832,9 +832,9 @@ fn pycute_coshape_examples_and_basis_skeleton_edge_cases() {
 #[test]
 fn stride_regression_prefix_product_codomain_profile_accumulate_and_coshape() {
     use core::cmp::Ordering;
-    use noodle_cute::basis::{BasisCoeff, BasisCoeffAdd, BasisCoeffMul, BasisCoeffNeg};
-    use noodle_cute::stride::CombCoshapeValue;
-    use noodle_cute::tuple::Item;
+    use noodte::basis::{BasisCoeff, BasisCoeffAdd, BasisCoeffMul, BasisCoeffNeg};
+    use noodte::stride::CombCoshapeValue;
+    use noodte::tuple::Item;
 
     // 1. B7: PrefixProduct skips unused final leaf multiplication (no spurious overflow)
     assert_eq!(

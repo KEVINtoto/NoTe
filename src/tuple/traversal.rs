@@ -22,8 +22,8 @@
 //! ```
 //! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
 //! # #![allow(incomplete_features)]
-//! use noodle_cute::{int_tuple, tuple};
-//! use noodle_cute::tuple::{ZipLeaf, zip_leaves};
+//! use noodte::{int_tuple, tuple};
+//! use noodte::tuple::{ZipLeaf, zip_leaves};
 //!
 //! let a = int_tuple![1, (2, 3)];
 //! let b = int_tuple![10, (20, 30)];
@@ -55,7 +55,7 @@ use super::{FlatTuple, Item, Leaf, LeafProfile, Nil, Til, Tuple};
 ///
 /// ```
 /// # #![feature(const_trait_impl)]
-/// use noodle_cute::tuple::TransformLeafFunctor;
+/// use noodte::tuple::TransformLeafFunctor;
 ///
 /// #[derive(Clone, Copy)]
 /// struct Double;
@@ -91,7 +91,7 @@ pub const trait TransformLeafFunctor<L: [const] Leaf> {
 ///
 /// ```
 /// # #![feature(const_trait_impl)]
-/// use noodle_cute::tuple::{Item, LeafProfile, Nil, TransformLeaf, TransformLeafFunctor, Til};
+/// use noodte::tuple::{Item, LeafProfile, Nil, TransformLeaf, TransformLeafFunctor, Til};
 ///
 /// #[derive(Clone, Copy, Debug, PartialEq)]
 /// struct Pair(i32, i32);
@@ -125,7 +125,7 @@ pub const trait TransformLeafFunctor<L: [const] Leaf> {
 /// A functor may map leaves to empty or nonempty tuples.
 ///
 /// ```
-/// use noodle_cute::tuple::{Nil, TransformLeaf, TransformLeafFunctor, Til};
+/// use noodte::tuple::{Nil, TransformLeaf, TransformLeafFunctor, Til};
 ///
 /// #[derive(Clone, Copy)]
 /// struct Empty;
@@ -155,7 +155,7 @@ pub const trait TransformLeafFunctor<L: [const] Leaf> {
 /// A native Rust pair fails the mapped output's `Item` bound.
 ///
 /// ```compile_fail,E0277
-/// use noodle_cute::tuple::TransformLeafFunctor;
+/// use noodte::tuple::TransformLeafFunctor;
 /// struct ToPair;
 /// impl TransformLeafFunctor<i32> for ToPair {
 ///     type Output = (i32, i32);

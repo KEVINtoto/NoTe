@@ -10,17 +10,17 @@
 use std::ops::RangeFull;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use noodle_cute::algebra::{Composition, composition};
-use noodle_cute::algorithm::{Im2ColOptions, copy, im2col_with, reference};
-use noodle_cute::basis::{Basis, BasisCombination, BasisTerm};
-use noodle_cute::f2::{F2, StaticF2, f2};
-use noodle_cute::integer::Int;
-use noodle_cute::layout::Layout;
-use noodle_cute::stride::coshape;
-use noodle_cute::swizzle::{StaticSwizzle, Swizzle};
-use noodle_cute::tensor::{ImplicitAccessor, Tensor, make_tensor};
-use noodle_cute::tuple::{Nil, Til};
-use noodle_cute::{StaticValue, e, int_tuple, mode, static_value, swizzle, tuple};
+use noodte::algebra::{Composition, composition};
+use noodte::algorithm::{Im2ColOptions, copy, im2col_with, reference};
+use noodte::basis::{Basis, BasisCombination, BasisTerm};
+use noodte::f2::{F2, StaticF2, f2};
+use noodte::integer::Int;
+use noodte::layout::Layout;
+use noodte::stride::coshape;
+use noodte::swizzle::{StaticSwizzle, Swizzle};
+use noodte::tensor::{ImplicitAccessor, Tensor, make_tensor};
+use noodte::tuple::{Nil, Til};
+use noodte::{StaticValue, e, int_tuple, mode, static_value, swizzle, tuple};
 
 fn panic_message(f: impl FnOnce()) -> String {
     let err = catch_unwind(AssertUnwindSafe(f)).expect_err("expected panic");

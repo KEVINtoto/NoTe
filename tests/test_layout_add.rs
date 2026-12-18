@@ -12,21 +12,19 @@ use core::cmp::Ordering;
 use core::fmt::Debug;
 use core::mem::size_of_val;
 
-use noodle_cute::algebra::layout_add::{
-    LayoutAdd, layout_add, layout_add_by, layout_add_with_profile,
-};
-use noodle_cute::basis::{
+use noodte::algebra::layout_add::{LayoutAdd, layout_add, layout_add_by, layout_add_with_profile};
+use noodte::basis::{
     BasisCoeff, BasisCoeffAdd, BasisCoeffEq, BasisCoeffMul, BasisCoeffNeg, BasisCoeffOrd,
     BasisCoeffSub, BasisTerm, IntoColexTerms, MergeEq, ModeEnd, basis_eq,
 };
-use noodle_cute::integer::{Int, Integer, eq as int_eq, int};
-use noodle_cute::layout::Layout;
-use noodle_cute::shape::{IndexToCoord, Shape};
-use noodle_cute::stride::{Accumulate, InnerProduct, Stride};
-use noodle_cute::tuple::{
+use noodte::integer::{Int, Integer, eq as int_eq, int};
+use noodte::layout::Layout;
+use noodte::shape::{IndexToCoord, Shape};
+use noodte::stride::{Accumulate, InnerProduct, Stride};
+use noodte::tuple::{
     Congruent, Item, LeafProfile, Nil, NilProfile, Til, TupleProfile, WeaklyCongruent,
 };
-use noodle_cute::{basis_tuple, e, int_tuple, tuple};
+use noodte::{basis_tuple, e, int_tuple, tuple};
 
 // Custom F2 (GF(2)[x] carry-less ring: XOR addition, clmul scaling)
 // Mirrors PyCuTe's `F2` stride scalar tests in `test/test_layout_add.py`.
@@ -771,7 +769,7 @@ fn test_const_eval_associativity_and_dynamic() {
     // Dynamic rank-1 shape with static zero identity + Basis stride!
     assert_eq!(
         assert_layout_add_basis(Layout::new(n, Int::<0>), Layout::new(n, e![0])),
-        Layout::new(12i32, BasisTerm::<int, noodle_cute::mode![0]>::new(1i32))
+        Layout::new(12i32, BasisTerm::<int, noodte::mode![0]>::new(1i32))
     );
 
     // Dynamic multi-mode shapes with common refinement

@@ -2,11 +2,11 @@
 
 use core::fmt::{self, Display, Write};
 
-use noodle_cute::int_tuple;
-use noodle_cute::integer::{add, floor_rem, int, mul, sub, uint};
-use noodle_cute::shape::idx2crd;
-use noodle_cute::tensor::LinearOffset;
-use noodle_cute::tuple::{Nil, Til};
+use noodte::int_tuple;
+use noodte::integer::{add, floor_rem, int, mul, sub, uint};
+use noodte::shape::idx2crd;
+use noodte::tensor::LinearOffset;
+use noodte::tuple::{Nil, Til};
 
 use super::{Result, Tile, View, VisualOffset, VisualizationError, tv_geometry};
 
