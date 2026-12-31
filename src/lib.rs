@@ -49,8 +49,8 @@
 //! - [`tensor`]: CuTe [`Tensor`](tensor::Tensor) pairing an [`Accessor`](tensor::Accessor)
 //!   with a [`Layout`], pure `no_std` accessors
 //!   ([`SliceAccessor`](tensor::SliceAccessor), [`CellAccessor`](tensor::CellAccessor),
-//!   [`ArrayEngine`](tensor::ArrayEngine), [`Ptr`](tensor::Ptr),
-//!   [`ImplicitAccessor`](tensor::ImplicitAccessor),
+//!   [`SliceMutAccessor`](tensor::SliceMutAccessor), [`ArrayEngine`](tensor::ArrayEngine),
+//!   [`Ptr`](tensor::Ptr), [`ImplicitAccessor`](tensor::ImplicitAccessor),
 //!   [`TransformAccessor`](tensor::TransformAccessor), and
 //!   [`OutOfBoundsAccessor`](tensor::OutOfBoundsAccessor)), coordinate indexing/slicing,
 //!   layout-algebra pass-through, [`domain_offset`](tensor::domain_offset), partitioning

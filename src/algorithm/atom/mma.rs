@@ -636,11 +636,12 @@ where
     GetOutput<<OperandFrg<Layout<S, D>, Op, V, P, W> as LayoutBase>::Shape, 1>: Get<1>,
     GetOutput<GetOutput<<OperandFrg<Layout<S, D>, Op, V, P, W> as LayoutBase>::Shape, 1>, 1>:
         [const] RepeatModes<RangeFull>,
-    A: [const] AccessorOffset<
-        <OperandFrg<Layout<S, D>, Op, V, P, W> as OffsetAndSlice<
-            OperandSlice<OperandFrg<Layout<S, D>, Op, V, P, W>, OperandAt<Th, W>>,
-        >>::Offset,
-    >,
+    A: Copy
+        + [const] AccessorOffset<
+            <OperandFrg<Layout<S, D>, Op, V, P, W> as OffsetAndSlice<
+                OperandSlice<OperandFrg<Layout<S, D>, Op, V, P, W>, OperandAt<Th, W>>,
+            >>::Offset,
+        >,
 {
     type Output = MmaPartition<A, Layout<S, D>, Op, V, P, Th, W>;
 

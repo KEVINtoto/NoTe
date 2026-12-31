@@ -536,11 +536,12 @@ impl<Op: CopyLayout, V, TV: Copy, Tiler: Copy, X: Integer> ThrCopy<'_, Op, V, TV
         <SrcFrg<Layout<S, D>, Op, V, TV, Tiler> as LayoutBase>::Shape: Get<2>,
         GetOutput<<SrcFrg<Layout<S, D>, Op, V, TV, Tiler> as LayoutBase>::Shape, 2>:
             [const] RepeatModes<RangeFull>,
-        A: [const] AccessorOffset<
-            <SrcFrg<Layout<S, D>, Op, V, TV, Tiler> as OffsetAndSlice<
-                ThrCoord<X, SrcFrg<Layout<S, D>, Op, V, TV, Tiler>>,
-            >>::Offset,
-        >,
+        A: Copy
+            + [const] AccessorOffset<
+                <SrcFrg<Layout<S, D>, Op, V, TV, Tiler> as OffsetAndSlice<
+                    ThrCoord<X, SrcFrg<Layout<S, D>, Op, V, TV, Tiler>>,
+                >>::Offset,
+            >,
     {
         let frg = self.tiled.tidfrg_s(&tensor.layout);
         let coord = thr_coord::<X, SrcFrg<Layout<S, D>, Op, V, TV, Tiler>>(self.thr_idx);
@@ -571,11 +572,12 @@ impl<Op: CopyLayout, V, TV: Copy, Tiler: Copy, X: Integer> ThrCopy<'_, Op, V, TV
         <DstFrg<Layout<S, D>, Op, V, TV, Tiler> as LayoutBase>::Shape: Get<2>,
         GetOutput<<DstFrg<Layout<S, D>, Op, V, TV, Tiler> as LayoutBase>::Shape, 2>:
             [const] RepeatModes<RangeFull>,
-        A: [const] AccessorOffset<
-            <DstFrg<Layout<S, D>, Op, V, TV, Tiler> as OffsetAndSlice<
-                ThrCoord<X, DstFrg<Layout<S, D>, Op, V, TV, Tiler>>,
-            >>::Offset,
-        >,
+        A: Copy
+            + [const] AccessorOffset<
+                <DstFrg<Layout<S, D>, Op, V, TV, Tiler> as OffsetAndSlice<
+                    ThrCoord<X, DstFrg<Layout<S, D>, Op, V, TV, Tiler>>,
+                >>::Offset,
+            >,
     {
         let frg = self.tiled.tidfrg_d(&tensor.layout);
         let coord = thr_coord::<X, DstFrg<Layout<S, D>, Op, V, TV, Tiler>>(self.thr_idx);

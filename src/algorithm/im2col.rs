@@ -1166,7 +1166,7 @@ where
     S: Shape,
     D: Stride<S>,
     Layout<S, D>: [const] Im2ColLayout<St, Opts>,
-    A: [const] AccessorOffset<<Layout<S, D> as Im2ColLayout<St, Opts>>::Origin>,
+    A: Copy + [const] AccessorOffset<<Layout<S, D> as Im2ColLayout<St, Opts>>::Origin>,
 {
     type Accessor = <A as AccessorOffset<<Layout<S, D> as Im2ColLayout<St, Opts>>::Origin>>::Output;
     type Shape = <Layout<S, D> as Im2ColLayout<St, Opts>>::Shape;
@@ -1231,7 +1231,7 @@ pub const trait Im2ColCoord<St, Opts = Im2ColOptions>: Copy {
 const impl<A, S, D, St, Opts, CoordStride, ShiftedOrigin> Im2ColCoord<St, Opts>
     for Tensor<A, Layout<S, D>>
 where
-    A: AccessorBase,
+    A: AccessorBase + Copy,
     S: Shape + [const] PrefixProduct<MakeTopBasisLikeOutput<S>, Stride = CoordStride>,
     S::Profile: [const] MakeTopBasisLikeProfile,
     D: Stride<S>,
@@ -1306,7 +1306,7 @@ pub const trait Im2ColPadded<St, Fill, Opts = Im2ColOptions>: Copy {
 
 const impl<A, S, D, St, Fill, Opts> Im2ColPadded<St, Fill, Opts> for Tensor<A, Layout<S, D>>
 where
-    A: AccessorBase,
+    A: AccessorBase + Copy,
     S: Shape,
     D: Stride<S>,
     Fill: Copy,
