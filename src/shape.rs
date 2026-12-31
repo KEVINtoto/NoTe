@@ -61,7 +61,10 @@
 //! - Negative dynamic [`int`] extents panic at runtime when queried.
 
 use crate::True;
-use crate::integer::{IS_NON_NEG, IS_ZERO, Int, Integer, int, is_pow2, mul, mul_maybe_overflows};
+use crate::integer::{
+    IS_NON_NEG, IS_ZERO, Int, Integer, int, int64, is_pow2, mul, mul_maybe_overflows, mul64,
+    widen64,
+};
 use crate::tuple::{FlatTuple, Item, Leaf, Nil, Til, Tuple};
 
 pub mod compatible;
@@ -209,6 +212,55 @@ const impl<H: [const] Shape, T: [const] Tuple + [const] Shape> Shape for Til<H, 
 /// Returns the total coordinate count [`Shape::size`] of `shape`.
 pub const fn size<S: [const] Shape>(shape: &S) -> int {
     shape.size()
+}
+
+/// 64-bit shape size that widens every leaf before multiplying.
+///
+/// Unlike [`Shape::size`], the product is accumulated in [`int64`], including when
+/// every extent leaf is a 32-bit [`int`] or [`Int<N>`].
+pub const trait ShapeSize64: [const] Shape {
+    /// Product of all extents in [`int64`].
+    ///
+    /// Panics if any dynamic extent is negative or if the product overflows [`int64`].
+    fn size64(&self) -> int64;
+}
+
+const impl ShapeSize64 for Nil {
+    fn size64(&self) -> int64 {
+        1
+    }
+}
+
+const impl ShapeSize64 for int {
+    fn size64(&self) -> int64 {
+        widen64(self.size())
+    }
+}
+
+const impl<const N: int> ShapeSize64 for Int<N>
+where
+    True: [const] ValidShapeExtent<{ IS_NON_NEG::<N> }>,
+{
+    fn size64(&self) -> int64 {
+        N as int64
+    }
+}
+
+const impl<H: [const] ShapeSize64, T: [const] Tuple + [const] ShapeSize64> ShapeSize64
+    for Til<H, T>
+{
+    fn size64(&self) -> int64 {
+        if self.has_zero() {
+            0
+        } else {
+            mul64(self.0.size64(), self.1.size64())
+        }
+    }
+}
+
+/// Returns the total coordinate count of `shape` as a checked [`int64`].
+pub const fn size64<S: [const] ShapeSize64>(shape: &S) -> int64 {
+    shape.size64()
 }
 
 /// Returns `true` if any leaf extent in `shape` is zero.

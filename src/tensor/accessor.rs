@@ -86,7 +86,7 @@ use crate::basis::{
     BasisCombination, IntoBasisCoord, IntoColexTerms, MergeEq, basis_eq, into_basis_coord,
 };
 use crate::f2::{F2, F2Scalar};
-use crate::integer::{Int, Integer, add, int};
+use crate::integer::{Int, Integer, WideInteger, add, add64, i64_to_usize, int, int64, widen64};
 use crate::layout::Layout;
 use crate::shape::{InBounds, Shape, in_bounds};
 use crate::stride::{Accumulate, Stride};
@@ -150,6 +150,45 @@ const fn resolve_linear_index<Off: [const] LinearOffset>(
     uidx
 }
 
+/// Extracts a signed 64-bit linear element offset from a wide layout codomain value.
+pub const trait LinearOffset64: Copy {
+    /// Returns the linear element offset as a signed [`int64`].
+    fn linear_offset64(self) -> int64;
+}
+
+const impl<W: [const] WideInteger> LinearOffset64 for W {
+    fn linear_offset64(self) -> int64 {
+        widen64(self)
+    }
+}
+
+const impl LinearOffset64 for Nil {
+    fn linear_offset64(self) -> int64 {
+        0
+    }
+}
+
+const impl LinearOffset64 for BasisCombination<Nil> {
+    fn linear_offset64(self) -> int64 {
+        0
+    }
+}
+
+/// Computes `base_offset + delta` in 64-bit arithmetic, then checks bounds against `len`.
+///
+/// Overflow is detected before narrowing to [`usize`] or touching memory.
+#[inline(always)]
+const fn resolve_linear_index64<Off: [const] LinearOffset64>(
+    base_offset: int64,
+    delta: Off,
+    len: usize,
+) -> usize {
+    let idx = add64(base_offset, delta.linear_offset64());
+    let uidx = i64_to_usize(idx);
+    assert!(uidx < len, "accessor index out of bounds");
+    uidx
+}
+
 /// Offsetting an accessor by a layout codomain value `Off` to produce a shifted accessor.
 pub const trait AccessorOffset<Off>: AccessorBase {
     /// Shifted accessor type.
@@ -183,6 +222,15 @@ pub const trait IntoLinearAccessor {
 
     /// Converts `self` into `(accessor, base_offset, total_len)`.
     fn into_linear_accessor(self) -> (Self::Accessor, int, usize);
+}
+
+/// 64-bit counterpart of [`IntoLinearAccessor`] used by [`make_tensor64`](super::make_tensor64).
+pub const trait IntoLinearAccessor64 {
+    /// Resulting memory-backed or capacity-only accessor type.
+    type Accessor: AccessorBase;
+
+    /// Converts `self` into `(accessor, base_offset, total_len)`.
+    fn into_linear_accessor64(self) -> (Self::Accessor, int64, usize);
 }
 
 // ------------------------------------------------------------------
@@ -1320,5 +1368,239 @@ const impl<T: Copy, const N: usize, Off: [const] LinearOffset> MutableAccessor<O
 impl<T, const N: usize> Display for ArrayEngine<T, N> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         write!(f, "ArrayEngine<{}, {}>", type_name::<T>(), N)
+    }
+}
+
+// ------------------------------------------------------------------
+// SliceAccessor64<'a, T>
+// ------------------------------------------------------------------
+
+/// Read-only accessor with a checked 64-bit flattened offset.
+///
+/// Used by the opt-in wide path. The default [`SliceAccessor`] keeps a 32-bit offset.
+#[derive(Debug)]
+pub struct SliceAccessor64<'a, T> {
+    base: &'a [T],
+    offset: int64,
+}
+
+impl<T> Clone for SliceAccessor64<'_, T> {
+    fn clone(&self) -> Self {
+        *self
+    }
+}
+
+impl<T> Copy for SliceAccessor64<'_, T> {}
+
+const impl<T> AccessorBase for SliceAccessor64<'_, T> {}
+
+impl<'a, T> SliceAccessor64<'a, T> {
+    /// Wraps `base` at offset `0`.
+    #[inline(always)]
+    pub const fn new(base: &'a [T]) -> Self {
+        Self { base, offset: 0 }
+    }
+
+    /// Wraps `base` at a signed 64-bit origin.
+    #[inline(always)]
+    pub const fn with_offset(base: &'a [T], offset: int64) -> Self {
+        Self { base, offset }
+    }
+
+    /// Returns the underlying base slice.
+    #[inline(always)]
+    pub const fn base(&self) -> &'a [T] {
+        self.base
+    }
+
+    /// Returns the accumulated signed element offset from `base`.
+    #[inline(always)]
+    pub const fn offset_index(&self) -> int64 {
+        self.offset
+    }
+
+    /// Borrows the element at `delta` with 64-bit bounds checking.
+    #[inline(always)]
+    pub const fn get_ref<Off: [const] LinearOffset64>(&self, delta: Off) -> &'a T {
+        let idx = resolve_linear_index64(self.offset, delta, self.base.len());
+        &self.base[idx]
+    }
+}
+
+const impl<'a, T, W: [const] WideInteger> AccessorOffset<W> for SliceAccessor64<'a, T> {
+    type Output = Self;
+
+    #[inline(always)]
+    fn offset(&self, delta: W) -> Self::Output {
+        Self {
+            base: self.base,
+            offset: add64(self.offset, widen64(delta)),
+        }
+    }
+}
+
+const impl<'a, T> AccessorOffset<Nil> for SliceAccessor64<'a, T> {
+    type Output = Self;
+
+    fn offset(&self, _: Nil) -> Self::Output {
+        *self
+    }
+}
+
+const impl<'a, T> AccessorOffset<BasisCombination<Nil>> for SliceAccessor64<'a, T> {
+    type Output = Self;
+
+    fn offset(&self, _: BasisCombination<Nil>) -> Self::Output {
+        *self
+    }
+}
+
+const impl<'a, T: Copy, Off> Accessor<Off> for SliceAccessor64<'a, T>
+where
+    Off: [const] LinearOffset64,
+    Self: [const] AccessorOffset<Off>,
+{
+    type Item = T;
+
+    fn load(&self, delta: Off) -> T {
+        *self.get_ref(delta)
+    }
+}
+
+const impl<'a, T> IntoLinearAccessor64 for &'a [T] {
+    type Accessor = SliceAccessor64<'a, T>;
+
+    fn into_linear_accessor64(self) -> (Self::Accessor, int64, usize) {
+        (SliceAccessor64::new(self), 0, self.len())
+    }
+}
+
+const impl<'a, T, const N: usize> IntoLinearAccessor64 for &'a [T; N] {
+    type Accessor = SliceAccessor64<'a, T>;
+
+    fn into_linear_accessor64(self) -> (Self::Accessor, int64, usize) {
+        (SliceAccessor64::new(self.as_slice()), 0, N)
+    }
+}
+
+const impl<'a, T> IntoLinearAccessor64 for SliceAccessor64<'a, T> {
+    type Accessor = Self;
+
+    fn into_linear_accessor64(self) -> (Self::Accessor, int64, usize) {
+        (self, self.offset, self.base.len())
+    }
+}
+
+const impl<'a, T> IntoLinearAccessor64 for SliceAccessor<'a, T> {
+    type Accessor = SliceAccessor64<'a, T>;
+
+    fn into_linear_accessor64(self) -> (Self::Accessor, int64, usize) {
+        (
+            SliceAccessor64::with_offset(self.base(), widen64(self.offset_index())),
+            widen64(self.offset_index()),
+            self.base().len(),
+        )
+    }
+}
+
+impl<T> PartialEq for SliceAccessor64<'_, T> {
+    fn eq(&self, other: &Self) -> bool {
+        core::ptr::eq(self.base.as_ptr(), other.base.as_ptr()) && self.offset == other.offset
+    }
+}
+
+impl<T> Eq for SliceAccessor64<'_, T> {}
+
+// ------------------------------------------------------------------
+// CapacityAccessor
+// ------------------------------------------------------------------
+
+/// Capacity-only accessor that validates 64-bit layout bounds without allocating data.
+///
+/// Loads panic; slicing and [`make_tensor64`](super::make_tensor64) only inspect the
+/// reported capacity and the accumulated 64-bit offset.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CapacityAccessor {
+    capacity: usize,
+    offset: int64,
+}
+
+const impl AccessorBase for CapacityAccessor {}
+
+impl CapacityAccessor {
+    /// Reports `capacity` elements at offset `0` without holding storage.
+    #[inline(always)]
+    pub const fn new(capacity: usize) -> Self {
+        Self {
+            capacity,
+            offset: 0,
+        }
+    }
+
+    /// Reports `capacity` elements at a signed 64-bit origin.
+    #[inline(always)]
+    pub const fn with_offset(capacity: usize, offset: int64) -> Self {
+        Self { capacity, offset }
+    }
+
+    /// Returns the reported backing capacity in elements.
+    #[inline(always)]
+    pub const fn capacity(&self) -> usize {
+        self.capacity
+    }
+
+    /// Returns the accumulated signed element offset.
+    #[inline(always)]
+    pub const fn offset_index(&self) -> int64 {
+        self.offset
+    }
+}
+
+const impl<W: [const] WideInteger> AccessorOffset<W> for CapacityAccessor {
+    type Output = Self;
+
+    #[inline(always)]
+    fn offset(&self, delta: W) -> Self::Output {
+        Self {
+            capacity: self.capacity,
+            offset: add64(self.offset, widen64(delta)),
+        }
+    }
+}
+
+const impl AccessorOffset<Nil> for CapacityAccessor {
+    type Output = Self;
+
+    fn offset(&self, _: Nil) -> Self::Output {
+        *self
+    }
+}
+
+const impl AccessorOffset<BasisCombination<Nil>> for CapacityAccessor {
+    type Output = Self;
+
+    fn offset(&self, _: BasisCombination<Nil>) -> Self::Output {
+        *self
+    }
+}
+
+const impl<Off> Accessor<Off> for CapacityAccessor
+where
+    Off: [const] LinearOffset64,
+    Self: [const] AccessorOffset<Off>,
+{
+    type Item = ();
+
+    fn load(&self, delta: Off) -> Self::Item {
+        let _ = resolve_linear_index64(self.offset, delta, self.capacity);
+        panic!("capacity-only accessor has no backing storage");
+    }
+}
+
+const impl IntoLinearAccessor64 for CapacityAccessor {
+    type Accessor = Self;
+
+    fn into_linear_accessor64(self) -> (Self::Accessor, int64, usize) {
+        (self, self.offset, self.capacity)
     }
 }

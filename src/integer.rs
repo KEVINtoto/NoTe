@@ -10,6 +10,9 @@
 //!   precise `Int<R>` result types.
 //! - **Dynamic Integers ([`int`])**: Native 32-bit signed primitive integer (`i32`).
 //!   [`uint`] (`u32`) is the unsigned companion for indices, counts, and bit masks.
+//! - **Wide Integers ([`int64`], [`Int64<N>`])**: Opt-in checked 64-bit path used
+//!   when size, stride, or offset products exceed [`int`]. Default [`Integer`]
+//!   arithmetic stays 32-bit.
 //! - **Unified Abstraction ([`Integer`], [`StaticInteger`])**: Sealed traits unifying
 //!   value access, compile-time inspection (`STATIC_VALUE`, `IS_STATIC`, `VALUE`),
 //!   and `const` comparisons.
@@ -79,9 +82,11 @@ use core::fmt::{Display, Formatter};
 
 pub mod cmp;
 pub mod ops;
+pub mod wide;
 
 pub use cmp::*;
 pub use ops::*;
+pub use wide::*;
 
 /// Signed runtime integer type used across CuTe.
 #[allow(non_camel_case_types)]
@@ -90,6 +95,8 @@ pub type int = i32;
 /// Unsigned 32-bit index, count or bit mask used by device addressing.
 #[allow(non_camel_case_types)]
 pub type uint = u32;
+
+pub use wide::{Int64, int64};
 
 /// A signed integer whose value is known at compile time.
 ///

@@ -88,6 +88,9 @@
 //! them to [`Layout`] before dispatch. Device code consumes that
 //! layout directly. Algebraic coordinates, extents, strides and relative offsets
 //! share the signed [`int`] / [`Int<N>`](integer::Int) algebra.
+//! Large global layouts can opt into the checked [`int64`](integer::int64) /
+//! [`Int64<N>`](integer::Int64) path for size, bounds, products, slicing, and
+//! accessor offsets without changing the default 32-bit tile algebra.
 //! Row-major indices, flattened leaf positions, page counts and swizzle mask inputs use [`uint`](integer::uint).
 //!
 //! # Examples

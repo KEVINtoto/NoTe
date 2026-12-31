@@ -41,8 +41,8 @@ use core::ops::RangeFull;
 
 use crate::basis::BasisCoeff;
 use crate::integer::{
-    ArithFloorDiv, ArithFloorRem, FloorQuotient, FloorRemainder, Int, Integer, floor_div,
-    floor_rem, int,
+    ArithFloorDiv, ArithFloorRem, FloorQuotient, FloorRemainder, Int, Integer, WideInteger, add64,
+    floor_div, floor_rem, int, int64, mul64, widen64,
 };
 use crate::shape::{Shape, ShapeScalar};
 use crate::tuple::{Item, Leaf, Nil, Til, Tuple};
@@ -164,6 +164,68 @@ where
     #[inline(always)]
     fn integer_offset(self, stride: D) -> int {
         inner_product(self, stride).value()
+    }
+}
+
+/// 64-bit coordinate-stride inner product that widens leaves before multiplying.
+pub const trait InnerProduct64<D>: Copy {
+    /// Accumulates `self` dotted with `stride` onto `acc`.
+    fn inner_product64(self, stride: D, acc: int64) -> int64;
+}
+
+const impl InnerProduct64<Nil> for Nil {
+    fn inner_product64(self, _: Nil, acc: int64) -> int64 {
+        acc
+    }
+}
+
+const impl<D: Copy> InnerProduct64<D> for RangeFull {
+    fn inner_product64(self, _: D, acc: int64) -> int64 {
+        acc
+    }
+}
+
+const impl<C, D> InnerProduct64<D> for C
+where
+    C: [const] WideInteger,
+    D: [const] WideInteger,
+{
+    fn inner_product64(self, stride: D, acc: int64) -> int64 {
+        add64(acc, mul64(widen64(self), widen64(stride)))
+    }
+}
+
+const impl<H, T, RH, RT> InnerProduct64<Til<RH, RT>> for Til<H, T>
+where
+    H: [const] InnerProduct64<RH>,
+    T: Tuple + [const] InnerProduct64<RT>,
+    RH: Copy,
+    RT: Copy,
+{
+    fn inner_product64(self, stride: Til<RH, RT>, acc: int64) -> int64 {
+        let acc1 = self.0.inner_product64(stride.0, acc);
+        self.1.inner_product64(stride.1, acc1)
+    }
+}
+
+/// Freestanding 64-bit inner product initialized at zero.
+pub const fn inner_product64<S: [const] InnerProduct64<D>, D>(coord: S, stride: D) -> int64 {
+    coord.inner_product64(stride, 0)
+}
+
+/// 64-bit coordinate-stride offset. Widens before multiplication and accumulation.
+pub const trait IntegerOffset64<D>: Copy {
+    /// Computes the coordinate-stride inner product in [`int64`].
+    fn integer_offset64(self, stride: D) -> int64;
+}
+
+const impl<C, D> IntegerOffset64<D> for C
+where
+    C: [const] InnerProduct64<D>,
+{
+    #[inline(always)]
+    fn integer_offset64(self, stride: D) -> int64 {
+        inner_product64(self, stride)
     }
 }
 
