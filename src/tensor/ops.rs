@@ -69,13 +69,13 @@ use crate::algebra::logical_divide::{
     FlatDivide, LogicalDivide, LogicalDivideAt, RegroupFlat, RegroupTiled, TiledDivide,
     ZippedDivide, ZippedDivideAt,
 };
-use crate::integer::int;
+use crate::integer::{Integer, add, int, mul};
 use crate::layout::{GetFlatCoord, Layout, OffsetAndSlice};
-use crate::shape::{InBounds, IntegerCoordinate, Shape};
+use crate::shape::{InBounds, IntegerCoordinate, Shape, ShapeScalar};
 use crate::stride::{IntegerOffset, LinearBounds, Stride};
 use crate::tuple::{
-    DiceBy, Get, GetOutput, Item, Nil, PadCoord, ProductEach, RepeatModes, SliceBy, Til, Tuple,
-    WeaklyCongruent, Wrap, dice_by, product_each, slice_by,
+    DiceBy, Flatten, Get, GetOutput, Item, Nil, PadCoord, ProductEach, RepeatModes, SliceBy, Til,
+    Tuple, WeaklyCongruent, Wrap, dice_by, product_each, slice_by,
 };
 
 use super::accessor::{
@@ -1522,28 +1522,124 @@ where
 
     /// Borrows the exact contiguous mutable range covering this view.
     ///
-    /// Succeeds only when the layout maps its domain onto `[0, size)` with no holes, so the
-    /// returned slice starts at the effective offset and has length `size`. Empty views
-    /// return an empty slice at the preserved offset. Panics if the view is not contiguous
-    /// or the range is outside backing storage.
+    /// Succeeds only when the layout maps its domain bijectively onto `[0, size)`, so the
+    /// returned slice starts at the effective offset, has length `size`, and contains only
+    /// elements of this view. Empty views return an empty slice at the preserved offset.
+    /// Panics if the view is not dense and contiguous, or if the range is outside backing
+    /// storage.
     #[inline(always)]
     #[track_caller]
     pub fn contiguous_slice_mut(&mut self) -> &mut [T]
     where
-        S: LinearBounds<D>,
+        S: LinearBounds<D> + Flatten,
+        D: Flatten,
+        S::Output: DenseIntegerModes<D::Output>,
     {
         let len = self.layout.size();
         if len == 0 {
             return self.accessor.contiguous_range_mut(0);
         }
-        let (min_off, max_off) = self
-            .layout
-            .linear_bounds()
-            .expect("non-empty layout must report linear bounds");
         assert!(
-            min_off == 0 && max_off == len - 1,
-            "tensor view is not a contiguous range starting at its effective offset"
+            layout_maps_densely_from_zero(&self.layout),
+            "tensor view is not a dense contiguous range starting at its effective offset"
         );
         self.accessor.contiguous_range_mut(len)
     }
+}
+
+/// Integer shape/stride modes that can be checked for a dense `[0, size)` image.
+#[doc(hidden)]
+pub trait DenseIntegerModes<D> {
+    /// Number of modes whose extent is greater than 1.
+    fn nonunit_mode_count(&self, stride: &D) -> int;
+
+    /// `(match_count, matched_extent)` for non-unit modes whose stride equals `target`.
+    fn stride_match(&self, stride: &D, target: int) -> (int, int);
+}
+
+impl DenseIntegerModes<Nil> for Nil {
+    fn nonunit_mode_count(&self, _: &Nil) -> int {
+        0
+    }
+
+    fn stride_match(&self, _: &Nil, _: int) -> (int, int) {
+        (0, 0)
+    }
+}
+
+impl<S, D> DenseIntegerModes<D> for S
+where
+    S: ShapeScalar,
+    D: Integer,
+{
+    fn nonunit_mode_count(&self, _: &D) -> int {
+        if self.size() > 1 { 1 } else { 0 }
+    }
+
+    fn stride_match(&self, stride: &D, target: int) -> (int, int) {
+        if self.size() > 1 && stride.value() == target {
+            (1, self.size())
+        } else {
+            (0, 0)
+        }
+    }
+}
+
+impl<SH, ST, DH, DT> DenseIntegerModes<Til<DH, DT>> for Til<SH, ST>
+where
+    SH: Shape + DenseIntegerModes<DH>,
+    ST: Shape + DenseIntegerModes<DT>,
+    DH: Stride<SH>,
+    DT: Stride<ST>,
+{
+    fn nonunit_mode_count(&self, stride: &Til<DH, DT>) -> int {
+        add(
+            self.0.nonunit_mode_count(&stride.0),
+            self.1.nonunit_mode_count(&stride.1),
+        )
+    }
+
+    fn stride_match(&self, stride: &Til<DH, DT>, target: int) -> (int, int) {
+        let (left_count, left_size) = self.0.stride_match(&stride.0, target);
+        let (right_count, right_size) = self.1.stride_match(&stride.1, target);
+        let count = add(left_count, right_count);
+        let size = if right_count > 0 {
+            right_size
+        } else {
+            left_size
+        };
+        (count, size)
+    }
+}
+
+/// Returns `true` iff `layout` maps its domain bijectively onto `[0, size)`.
+fn layout_maps_densely_from_zero<S, D>(layout: &Layout<S, D>) -> bool
+where
+    S: Shape + LinearBounds<D> + Flatten,
+    D: Stride<S> + Flatten,
+    S::Output: DenseIntegerModes<D::Output>,
+{
+    let size = layout.size();
+    if size == 0 {
+        return true;
+    }
+    let Some((min_off, max_off)) = layout.linear_bounds() else {
+        return false;
+    };
+    if min_off != 0 || max_off != size - 1 {
+        return false;
+    }
+
+    let flat = layout.flatten();
+    let mut remaining = flat.shape.nonunit_mode_count(&flat.stride);
+    let mut expected = 1;
+    while remaining > 0 {
+        let (count, mode_size) = flat.shape.stride_match(&flat.stride, expected);
+        if count != 1 {
+            return false;
+        }
+        expected = mul(expected, mode_size);
+        remaining -= 1;
+    }
+    expected == size
 }

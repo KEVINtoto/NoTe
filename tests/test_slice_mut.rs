@@ -141,6 +141,31 @@ fn split_contiguous_subrange_across_scoped_threads() {
 }
 
 #[test]
+#[should_panic(
+    expected = "tensor view is not a dense contiguous range starting at its effective offset"
+)]
+fn contiguous_slice_mut_rejects_sparse_overlapping_layout() {
+    let mut buf = [0.0f32; 8];
+    let layout = Layout::new(
+        int_tuple![Int::<2>, Int::<2>, Int::<2>],
+        int_tuple![Int::<1>, Int::<1>, Int::<5>],
+    );
+    let mut tensor = Tensor::from_slice_mut_exclusive(&mut buf, layout);
+    let _ = tensor.contiguous_slice_mut();
+}
+
+#[test]
+fn contiguous_slice_mut_accepts_dense_permuted_layout() {
+    let mut buf = [0.0f32, 1.0, 2.0, 3.0];
+    let layout = Layout::new(
+        int_tuple![Int::<2>, Int::<2>],
+        int_tuple![Int::<2>, Int::<1>],
+    );
+    let mut tensor = Tensor::from_slice_mut_exclusive(&mut buf, layout);
+    assert_eq!(tensor.contiguous_slice_mut(), &mut [0.0, 1.0, 2.0, 3.0]);
+}
+
+#[test]
 fn exclusive_accessor_offset_mut_and_into_preserve_base() {
     let mut buf = [10i32, 20, 30, 40];
     let mut acc = SliceMutAccessor::new(&mut buf);
