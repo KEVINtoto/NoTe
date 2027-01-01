@@ -321,3 +321,33 @@ fn exclusive_accessor_offset_mut_and_into_preserve_base() {
     assert_eq!(shifted.offset_index(), 1);
     assert_eq!(shifted.load(0i32), 20);
 }
+
+#[test]
+fn static_empty_slices_skip_overflowing_offset() {
+    // The selected row is in bounds, but its unused offset would be 2^31.
+    let layout = Layout::new(
+        int_tuple![Int::<65536>, Int::<0>],
+        int_tuple![Int::<65536>, Int::<1>],
+    );
+    let coord = tuple![Int::<32768>, ..];
+    let mut storage = [0u8; 2];
+    let mut t = make_tensor_mut(
+        SliceMutAccessor::new(&mut storage).offset_into(2i32),
+        layout,
+    );
+    let mut row = t.at_mut(coord);
+    assert_eq!(row.accessor.offset_index(), 2);
+    assert!(row.contiguous_slice_mut().is_empty());
+    assert!(t.try_slice_mut(tuple![Int::<65536>, ..]).is_none());
+    assert_eq!(t.slice_in_bounds_mut(coord).accessor.offset_index(), 2);
+    assert_eq!(t.into_at(coord).accessor.offset_index(), 2);
+
+    let mut empty = [0u8; 0];
+    let t = make_tensor_mut(&mut empty, layout);
+    assert!(
+        t.try_into_slice(coord)
+            .unwrap()
+            .contiguous_slice_mut()
+            .is_empty()
+    );
+}

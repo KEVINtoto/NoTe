@@ -72,8 +72,8 @@ use crate::algebra::logical_divide::{
 use crate::basis::BasisCombination;
 use crate::integer::{Integer, add, int, mul};
 use crate::layout::{GetFlatCoord, Layout, OffsetAndSlice};
-use crate::shape::{InBounds, IntegerCoordinate, Shape, ShapeScalar};
-use crate::stride::{IntegerOffset, LinearBounds, Stride};
+use crate::shape::{InBounds, IndexToCoord, IntegerCoordinate, Shape, ShapeScalar};
+use crate::stride::{InnerProduct, IntegerOffset, LinearBounds, Stride};
 use crate::tuple::{
     DiceBy, Flatten, Get, GetOutput, Item, Nil, PadCoord, ProductEach, RepeatModes, SliceBy, Til,
     Tuple, WeaklyCongruent, Wrap, dice_by, product_each, slice_by,
@@ -186,6 +186,43 @@ where
     }
 }
 
+// A lazy closure alone cannot avoid overflow in the type of a static inner
+// product. Select the empty case before requiring the coordinate product.
+const EMPTY_SLICE<S: Shape, C: SliceBy<S, Output: Shape>>: bool =
+    <C as SliceBy<S>>::Output::STATIC_HAS_ZERO;
+
+#[doc(hidden)]
+pub trait ExclusiveProduct<D, const EMPTY: bool>: Copy {
+    type Offset;
+    fn exclusive_product(self, stride: D) -> Self::Offset;
+}
+
+impl<C: InnerProduct<D>, D> ExclusiveProduct<D, false> for C {
+    type Offset = C::Output;
+
+    fn exclusive_product(self, stride: D) -> Self::Offset {
+        crate::stride::inner_product(self, stride)
+    }
+}
+
+// Keep the same integer-only subview restriction even when no offset is used.
+trait ExclusiveStride {}
+impl<I: Integer> ExclusiveStride for I {}
+impl ExclusiveStride for BasisCombination<Nil> {}
+impl ExclusiveStride for Nil {}
+impl<H: ExclusiveStride, T: ExclusiveStride> ExclusiveStride for Til<H, T> {}
+
+impl<C: Copy, D: ExclusiveStride> ExclusiveProduct<D, true> for C {
+    type Offset = int;
+
+    fn exclusive_product(self, _: D) -> int {
+        0
+    }
+}
+
+type ExclusiveOffset<S, D, C> =
+    <<C as IndexToCoord<S>>::Output as ExclusiveProduct<D, { EMPTY_SLICE::<S, C> }>>::Offset;
+
 /// Exclusive mutable indexing/slicing dispatch for accessors that reborrow through `&mut self`.
 ///
 /// `offset` is evaluated lazily so empty exclusive slices can skip layout evaluation.
@@ -279,24 +316,16 @@ impl<A, S, D, C> TensorIndexMut<C> for Tensor<A, Layout<S, D>>
 where
     S: Shape,
     D: Stride<S>,
-    C: SliceBy<S> + SliceBy<D>,
+    C: IndexToCoord<S> + SliceBy<S> + SliceBy<D>,
     <C as SliceBy<S>>::Output: Shape,
     <C as SliceBy<D>>::Output: Stride<<C as SliceBy<S>>::Output>,
-    Layout<S, D>: OffsetAndSlice<
-            C,
-            SlicedShape = <C as SliceBy<S>>::Output,
-            SlicedStride = <C as SliceBy<D>>::Output,
-        >,
-    Layout<
-        <Layout<S, D> as OffsetAndSlice<C>>::SlicedShape,
-        <Layout<S, D> as OffsetAndSlice<C>>::SlicedStride,
-    >: TensorIndexMutDispatch<A, <Layout<S, D> as OffsetAndSlice<C>>::Offset>,
+    <C as IndexToCoord<S>>::Output: ExclusiveProduct<D, { EMPTY_SLICE::<S, C> }>,
+    SlicedLayout<S, D, C>: TensorIndexMutDispatch<A, ExclusiveOffset<S, D, C>>,
 {
     type Output<'short>
-        = <Layout<
-        <Layout<S, D> as OffsetAndSlice<C>>::SlicedShape,
-        <Layout<S, D> as OffsetAndSlice<C>>::SlicedStride,
-    > as TensorIndexMutDispatch<A, <Layout<S, D> as OffsetAndSlice<C>>::Offset>>::Output<'short>
+        = <SlicedLayout<S, D, C> as TensorIndexMutDispatch<A, ExclusiveOffset<S, D, C>>>::Output<
+        'short,
+    >
     where
         Self: 'short;
 
@@ -305,8 +334,11 @@ where
             slice_by(&coord, &self.layout.shape),
             slice_by(&coord, &self.layout.stride),
         );
-        let layout = &self.layout;
-        sliced.index_dispatch_mut(&mut self.accessor, || layout.offset_and_slice(coord).0)
+        sliced.index_dispatch_mut(&mut self.accessor, || {
+            coord
+                .index_to_coord(&self.layout.shape)
+                .exclusive_product(self.layout.stride)
+        })
     }
 }
 
@@ -378,30 +410,25 @@ impl<A, S, D, C> TensorIndexInto<C> for Tensor<A, Layout<S, D>>
 where
     S: Shape,
     D: Stride<S>,
-    C: SliceBy<S> + SliceBy<D>,
+    C: IndexToCoord<S> + SliceBy<S> + SliceBy<D>,
     <C as SliceBy<S>>::Output: Shape,
     <C as SliceBy<D>>::Output: Stride<<C as SliceBy<S>>::Output>,
-    Layout<S, D>: OffsetAndSlice<
-            C,
-            SlicedShape = <C as SliceBy<S>>::Output,
-            SlicedStride = <C as SliceBy<D>>::Output,
-        >,
-    Layout<
-        <Layout<S, D> as OffsetAndSlice<C>>::SlicedShape,
-        <Layout<S, D> as OffsetAndSlice<C>>::SlicedStride,
-    >: TensorIndexIntoDispatch<A, <Layout<S, D> as OffsetAndSlice<C>>::Offset>,
+    <C as IndexToCoord<S>>::Output: ExclusiveProduct<D, { EMPTY_SLICE::<S, C> }>,
+    SlicedLayout<S, D, C>: TensorIndexIntoDispatch<A, ExclusiveOffset<S, D, C>>,
 {
-    type Output = <Layout<
-        <Layout<S, D> as OffsetAndSlice<C>>::SlicedShape,
-        <Layout<S, D> as OffsetAndSlice<C>>::SlicedStride,
-    > as TensorIndexIntoDispatch<A, <Layout<S, D> as OffsetAndSlice<C>>::Offset>>::Output;
+    type Output =
+        <SlicedLayout<S, D, C> as TensorIndexIntoDispatch<A, ExclusiveOffset<S, D, C>>>::Output;
 
     fn tensor_into_at(self, coord: C) -> Self::Output {
         let sliced = Layout::new(
             slice_by(&coord, &self.layout.shape),
             slice_by(&coord, &self.layout.stride),
         );
-        sliced.index_dispatch_into(self.accessor, || self.layout.offset_and_slice(coord).0)
+        sliced.index_dispatch_into(self.accessor, || {
+            coord
+                .index_to_coord(&self.layout.shape)
+                .exclusive_product(self.layout.stride)
+        })
     }
 }
 
@@ -1527,7 +1554,10 @@ where
         coord: C,
     ) -> Option<SlicedMutTensor<'short, T, S, D, C>>
     where
-        C: InBounds<S> + IntegerOffset<D> + SliceBy<S> + SliceBy<D>,
+        C: InBounds<S>
+            + SliceBy<S>
+            + SliceBy<D>
+            + ExclusiveProduct<D, { EMPTY_SLICE::<S, C> }, Offset: Integer>,
         <C as SliceBy<S>>::Output: Shape,
         <C as SliceBy<D>>::Output: Stride<<C as SliceBy<S>>::Output>,
     {
@@ -1539,7 +1569,7 @@ where
         let offset = if shape.has_zero() {
             0
         } else {
-            coord.integer_offset(self.layout.stride)
+            coord.exclusive_product(self.layout.stride).value()
         };
         Some(Tensor::new(
             self.accessor.offset_mut(offset),
@@ -1555,7 +1585,10 @@ where
         coord: C,
     ) -> SlicedMutTensor<'short, T, S, D, C>
     where
-        C: InBounds<S> + IntegerOffset<D> + SliceBy<S> + SliceBy<D>,
+        C: InBounds<S>
+            + SliceBy<S>
+            + SliceBy<D>
+            + ExclusiveProduct<D, { EMPTY_SLICE::<S, C> }, Offset: Integer>,
         <C as SliceBy<S>>::Output: Shape,
         <C as SliceBy<D>>::Output: Stride<<C as SliceBy<S>>::Output>,
     {
@@ -1569,7 +1602,10 @@ where
         coord: C,
     ) -> Option<Tensor<SliceMutAccessor<'a, T>, SlicedLayout<S, D, C>>>
     where
-        C: InBounds<S> + IntegerOffset<D> + SliceBy<S> + SliceBy<D>,
+        C: InBounds<S>
+            + SliceBy<S>
+            + SliceBy<D>
+            + ExclusiveProduct<D, { EMPTY_SLICE::<S, C> }, Offset: Integer>,
         <C as SliceBy<S>>::Output: Shape,
         <C as SliceBy<D>>::Output: Stride<<C as SliceBy<S>>::Output>,
     {
@@ -1581,7 +1617,7 @@ where
         let offset = if shape.has_zero() {
             0
         } else {
-            coord.integer_offset(self.layout.stride)
+            coord.exclusive_product(self.layout.stride).value()
         };
         Some(Tensor::new(
             self.accessor.offset_into(offset),
