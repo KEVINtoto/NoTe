@@ -70,10 +70,12 @@ use crate::algebra::logical_divide::{
     ZippedDivide, ZippedDivideAt,
 };
 use crate::basis::BasisCombination;
-use crate::integer::{Integer, add, int, mul};
+use crate::integer::{Integer, add, int, int64, mul};
 use crate::layout::{GetFlatCoord, Layout, OffsetAndSlice};
 use crate::shape::{InBounds, IndexToCoord, IntegerCoordinate, Shape, ShapeScalar};
-use crate::stride::{InnerProduct, IntegerOffset, LinearBounds, Stride};
+use crate::stride::{
+    InnerProduct, IntegerOffset, IntegerOffset64, LinearBounds, LinearBounds64, Stride,
+};
 use crate::tuple::{
     DiceBy, Flatten, Get, GetOutput, Item, Nil, PadCoord, ProductEach, RepeatModes, SliceBy, Til,
     Tuple, WeaklyCongruent, Wrap, dice_by, product_each, slice_by,
@@ -892,6 +894,35 @@ impl<A, S, D> Tensor<A, Layout<S, D>> {
         domain_offset(self, coord)
     }
 
+    /// 64-bit counterpart of [`Tensor::domain_offset`].
+    ///
+    /// Requires a complete coordinate `coord` (coordinates containing `..` fail at compile time).
+    ///
+    /// ```compile_fail,E0271
+    /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
+    /// # #![allow(incomplete_features)]
+    /// use noodte::tensor::{domain_offset64, make_tensor64};
+    /// use noodte::{int_tuple, tuple};
+    ///
+    /// let data = [0i32; 12];
+    /// let t = make_tensor64(&data, int_tuple![3i32, 4i32]);
+    /// let _ = t.domain_offset64(tuple![1i32, ..]);
+    /// ```
+    pub const fn domain_offset64<C>(self, coord: C) -> Tensor<A::Output, Layout<S, D>>
+    where
+        A: Copy,
+        S: [const] Shape,
+        D: [const] Stride<S>,
+        C: Copy
+            + [const] crate::shape::IndexToCoord<S>
+            + [const] SliceBy<S, Output = Nil>
+            + [const] SliceBy<D, Output = Nil>,
+        <C as crate::shape::IndexToCoord<S>>::Output: [const] crate::stride::InnerProduct64<D>,
+        A: [const] AccessorOffset<int64>,
+    {
+        domain_offset64(self, coord)
+    }
+
     /// Returns the tile of `self` at `coord` (forwarding to [`local_tile`]).
     pub const fn local_tile<B, C, TS, TD>(self, tiler: B, coord: C) -> LocalTileOutput<A, TS, TD, C>
     where
@@ -1084,6 +1115,43 @@ where
     A: Copy + [const] AccessorOffset<<Layout<S, D> as OffsetAndSlice<C>>::Offset>,
 {
     let (offset, _) = tensor.layout.offset_and_slice(coord);
+    Tensor {
+        accessor: tensor.accessor.offset(offset),
+        layout: tensor.layout,
+    }
+}
+
+/// 64-bit origin shift. The layout is unchanged; the accessor is advanced by the
+/// checked 64-bit offset of `coord`.
+///
+/// Requires a complete coordinate `coord` (coordinates containing `..` fail at compile time).
+///
+/// ```compile_fail,E0271
+/// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
+/// # #![allow(incomplete_features)]
+/// use noodte::tensor::{domain_offset64, make_tensor64};
+/// use noodte::{int_tuple, tuple};
+///
+/// let data = [0i32; 12];
+/// let t = make_tensor64(&data, int_tuple![3i32, 4i32]);
+/// let _ = domain_offset64(t, tuple![1i32, ..]);
+/// ```
+pub const fn domain_offset64<A, S, D, C>(
+    tensor: Tensor<A, Layout<S, D>>,
+    coord: C,
+) -> Tensor<A::Output, Layout<S, D>>
+where
+    A: Copy,
+    S: [const] Shape,
+    D: [const] Stride<S>,
+    C: Copy
+        + [const] crate::shape::IndexToCoord<S>
+        + [const] SliceBy<S, Output = Nil>
+        + [const] SliceBy<D, Output = Nil>,
+    <C as crate::shape::IndexToCoord<S>>::Output: [const] crate::stride::InnerProduct64<D>,
+    A: [const] AccessorOffset<int64>,
+{
+    let offset = tensor.layout.call64(coord);
     Tensor {
         accessor: tensor.accessor.offset(offset),
         layout: tensor.layout,
@@ -1413,6 +1481,8 @@ where
 
 type SlicedLayout<S, D, C> = Layout<<C as SliceBy<S>>::Output, <C as SliceBy<D>>::Output>;
 type SlicedTensor<A, S, D, C> = Tensor<<A as AccessorOffset<int>>::Output, SlicedLayout<S, D, C>>;
+type SlicedTensor64<A, S, D, C> =
+    Tensor<<A as AccessorOffset<int64>>::Output, SlicedLayout<S, D, C>>;
 
 #[inline(always)]
 #[track_caller]
@@ -1438,6 +1508,16 @@ where
         S: [const] LinearBounds<D>,
     {
         let _ = self.layout.linear_bounds();
+        self
+    }
+
+    /// Checks every reachable signed offset with the opt-in 64-bit path.
+    pub const fn validate_layout64(self) -> Self
+    where
+        A: AccessorBase,
+        S: [const] LinearBounds64<D>,
+    {
+        let _ = self.layout.linear_bounds64();
         self
     }
 
@@ -1533,6 +1613,62 @@ where
         <C as SliceBy<D>>::Output: Stride<<C as SliceBy<S>>::Output>,
     {
         require_in_bounds(self.try_slice(coord))
+    }
+
+    /// 64-bit counterpart of [`Tensor::try_slice`].
+    ///
+    /// Coordinate-stride products and accessor offsets are computed in [`int64`].
+    #[inline(always)]
+    pub fn try_slice64<C>(&self, coord: C) -> Option<SlicedTensor64<A, S, D, C>>
+    where
+        A: AccessorOffset<int64>,
+        C: InBounds<S> + IntegerOffset64<D> + SliceBy<S> + SliceBy<D>,
+        <C as SliceBy<S>>::Output: Shape,
+        <C as SliceBy<D>>::Output: Stride<<C as SliceBy<S>>::Output>,
+    {
+        if !coord.in_bounds(&self.layout.shape) {
+            return None;
+        }
+        let shape = slice_by(&coord, &self.layout.shape);
+        let stride = slice_by(&coord, &self.layout.stride);
+        let offset = if shape.has_zero() {
+            0
+        } else {
+            coord.integer_offset64(self.layout.stride)
+        };
+        Some(Tensor::new(
+            self.accessor.offset(offset),
+            Layout::new(shape, stride),
+        ))
+    }
+
+    /// 64-bit counterpart of [`Tensor::slice_in_bounds`].
+    #[inline(always)]
+    #[track_caller]
+    pub fn slice_in_bounds64<C>(&self, coord: C) -> SlicedTensor64<A, S, D, C>
+    where
+        A: AccessorOffset<int64>,
+        C: InBounds<S> + IntegerOffset64<D> + SliceBy<S> + SliceBy<D>,
+        <C as SliceBy<S>>::Output: Shape,
+        <C as SliceBy<D>>::Output: Stride<<C as SliceBy<S>>::Output>,
+    {
+        require_in_bounds(self.try_slice64(coord))
+    }
+
+    /// 64-bit counterpart of [`Tensor::try_get`].
+    #[inline(always)]
+    pub fn try_get64<C>(&self, coord: C) -> Option<A::Item>
+    where
+        A: Accessor<int64>,
+        C: IntegerCoordinate + InBounds<S> + IntegerOffset64<D>,
+    {
+        if !coord.in_bounds(&self.layout.shape) {
+            return None;
+        }
+        Some(
+            self.accessor
+                .load(coord.integer_offset64(self.layout.stride)),
+        )
     }
 }
 

@@ -202,6 +202,7 @@
 //!   [`ImplicitAccessor`], [`TransformAccessor`], [`OutOfBoundsAccessor`],
 //!   [`ArrayEngine::new`]/[`ArrayEngine::splat`], [`identity_tensor`], [`make_tensor`] (over
 //!   immutable slices/arrays, [`SliceAccessor`], [`CellAccessor`], or [`Ptr`]),
+//!   [`make_tensor64`] with [`CapacityAccessor`] or [`SliceAccessor64`],
 //!   [`make_owned_tensor_with`], and [`local_tile`] are all `const`-evaluable.
 //! - [`make_tensor`] and [`make_owned_tensor`] accept [`F2`]-strided layouts (since [`F2`]
 //!   implements [`LinearOffset`] and [`LinearBounds`]); slicing a memory-backed [`F2`]-strided
@@ -219,12 +220,14 @@ use crate::basis::{
     BasisCombination, BasisTerm, BasisTuple, MakeBasisLikeOutput, MakeBasisLikeTopProfile,
 };
 use crate::f2::F2;
-use crate::integer::{IS_NON_NEG, Int, add, int};
+use crate::integer::{IS_NON_NEG, Int, add, add64, i64_to_usize, int, int64};
 use crate::layout::{
     Coprofile, IsLayout, Layout, MakeLayoutLike, OffsetAndSlice, make_identity_layout,
 };
-use crate::shape::{Shape, ValidShapeExtent};
-use crate::stride::{Coshape, LinearBounds, PrefixProduct, Stride};
+use crate::shape::{Shape, ShapeSize64, ValidShapeExtent};
+use crate::stride::{
+    Coshape, LinearBounds, LinearBounds64, PrefixProduct, PrefixProduct64, Stride,
+};
 use crate::tuple::{Get, GetOutput, Item, Nil, Til, Tuple};
 
 pub mod accessor;
@@ -282,6 +285,14 @@ const impl IsTensor for Nil {
 }
 
 const impl IsTensor for int {
+    const IS_TENSOR: bool = false;
+}
+
+const impl IsTensor for int64 {
+    const IS_TENSOR: bool = false;
+}
+
+const impl<const N: i64> IsTensor for crate::integer::Int64<N> {
     const IS_TENSOR: bool = false;
 }
 
@@ -365,6 +376,14 @@ impl<A, S, D> Tensor<A, Layout<S, D>> {
         S: [const] Shape,
     {
         self.layout.size()
+    }
+
+    /// Returns the domain size as a checked [`int64`].
+    pub const fn size64(&self) -> int64
+    where
+        S: [const] ShapeSize64,
+    {
+        self.layout.size64()
     }
 
     /// Returns the number of top-level modes in the tensor's domain shape.
@@ -774,6 +793,109 @@ where
         let hi = add(base_offset, max_off);
         assert!(
             lo >= 0 && (hi as usize) < total_len,
+            "layout codomain exceeds backing storage bounds",
+        );
+    }
+    Tensor::new(accessor, layout)
+}
+
+/// Promotes a [`Layout`] or [`Shape`] for the opt-in 64-bit tensor path.
+///
+/// Shape inputs use [`PrefixProduct64`], widening before each compact-stride multiply.
+pub const trait IntoTensorLayout64 {
+    /// Resulting layout shape type.
+    type Shape: [const] Shape;
+    /// Resulting layout stride type.
+    type Stride: Stride<Self::Shape>;
+
+    /// Converts `self` into a [`Layout`] using 64-bit compact strides when needed.
+    fn into_tensor_layout64(self) -> Layout<Self::Shape, Self::Stride>;
+}
+
+const impl<S: [const] Shape, D: Stride<S>> IntoTensorLayout64 for Layout<S, D> {
+    type Shape = S;
+    type Stride = D;
+
+    fn into_tensor_layout64(self) -> Layout<S, D> {
+        self
+    }
+}
+
+const impl IntoTensorLayout64 for Nil {
+    type Shape = Nil;
+    type Stride = Nil;
+
+    fn into_tensor_layout64(self) -> Layout<Nil, Nil> {
+        Layout::from_shape64(Nil)
+    }
+}
+
+const impl IntoTensorLayout64 for int {
+    type Shape = int;
+    type Stride = int64;
+
+    fn into_tensor_layout64(self) -> Layout<int, int64> {
+        Layout::from_shape64(self)
+    }
+}
+
+const impl<const N: int> IntoTensorLayout64 for Int<N>
+where
+    True: [const] ValidShapeExtent<{ IS_NON_NEG::<N> }>,
+{
+    type Shape = Int<N>;
+    type Stride = int64;
+
+    fn into_tensor_layout64(self) -> Layout<Int<N>, int64> {
+        Layout::from_shape64(self)
+    }
+}
+
+const impl<H, T> IntoTensorLayout64 for Til<H, T>
+where
+    H: [const] Shape,
+    T: [const] Tuple + [const] Shape,
+    Self: [const] PrefixProduct64,
+    <Self as PrefixProduct64>::Stride: Stride<Self>,
+{
+    type Shape = Self;
+    type Stride = <Self as PrefixProduct64>::Stride;
+
+    fn into_tensor_layout64(self) -> Layout<Self::Shape, Self::Stride> {
+        Layout::from_shape64(self)
+    }
+}
+
+/// Binds 64-bit linear backing `storage` to `layout` after checked wide bounds validation.
+///
+/// Shape extents and stride leaves are widened before multiplication. Capacity is
+/// compared only after the 64-bit reachable interval is known. The default
+/// [`make_tensor`] path remains 32-bit.
+///
+/// A tensor built here still exposes the 32-bit indexing methods (`at`, `try_slice`,
+/// [`Tensor::size`]). Large layouts must use the 64-bit counterparts (`size64`,
+/// `try_slice64`, `try_get64`, `domain_offset64`). [`Layout::call64`] still unpacks
+/// coordinates through [`IndexToCoord`](crate::shape::IndexToCoord), so a flat index
+/// larger than [`int::MAX`] cannot be passed as `i64`.
+pub const fn make_tensor64<B, L>(
+    storage: B,
+    layout: L,
+) -> Tensor<B::Accessor, Layout<L::Shape, L::Stride>>
+where
+    B: [const] IntoLinearAccessor64,
+    B::Accessor: Copy,
+    L: [const] IntoTensorLayout64,
+    L::Shape: [const] LinearBounds64<L::Stride>,
+{
+    let layout = layout.into_tensor_layout64();
+    let (accessor, base_offset, total_len) = storage.into_linear_accessor64();
+    if let Some((min_off, max_off)) = layout.linear_bounds64() {
+        let lo = add64(base_offset, min_off);
+        let hi = add64(base_offset, max_off);
+        assert!(lo >= 0, "layout codomain exceeds backing storage bounds");
+        let hi_idx = i64_to_usize(hi);
+        assert!(
+            hi_idx < total_len,
             "layout codomain exceeds backing storage bounds",
         );
     }

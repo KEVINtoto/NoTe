@@ -41,10 +41,10 @@ use core::ops::RangeFull;
 
 use crate::basis::BasisCoeff;
 use crate::integer::{
-    ArithFloorDiv, ArithFloorRem, FloorQuotient, FloorRemainder, Int, Integer, floor_div,
-    floor_rem, int,
+    ArithFloorDiv, ArithFloorRem, FloorQuotient, FloorRemainder, Int, Integer, WideInteger, add64,
+    floor_div, floor_rem, int, int64, mul64, widen64,
 };
-use crate::shape::{Shape, ShapeScalar};
+use crate::shape::{Shape, ShapeScalar, ShapeSize64};
 use crate::tuple::{Item, Leaf, Nil, Til, Tuple};
 
 use super::{Accumulate, StrideMul};
@@ -164,6 +164,74 @@ where
     #[inline(always)]
     fn integer_offset(self, stride: D) -> int {
         inner_product(self, stride).value()
+    }
+}
+
+/// 64-bit coordinate-stride inner product that widens leaves before multiplying.
+pub const trait InnerProduct64<D>: Copy {
+    /// Accumulates `self` dotted with `stride` onto `acc`.
+    fn inner_product64(self, stride: D, acc: int64) -> int64;
+}
+
+const impl InnerProduct64<Nil> for Nil {
+    fn inner_product64(self, _: Nil, acc: int64) -> int64 {
+        acc
+    }
+}
+
+const impl<D: Copy> InnerProduct64<D> for RangeFull {
+    fn inner_product64(self, _: D, acc: int64) -> int64 {
+        acc
+    }
+}
+
+const impl<C, D> InnerProduct64<D> for C
+where
+    C: [const] WideInteger,
+    D: [const] WideInteger,
+{
+    fn inner_product64(self, stride: D, acc: int64) -> int64 {
+        add64(acc, mul64(widen64(self), widen64(stride)))
+    }
+}
+
+const impl<C: [const] WideInteger> InnerProduct64<crate::basis::BasisCombination<Nil>> for C {
+    fn inner_product64(self, _: crate::basis::BasisCombination<Nil>, acc: int64) -> int64 {
+        acc
+    }
+}
+
+const impl<H, T, RH, RT> InnerProduct64<Til<RH, RT>> for Til<H, T>
+where
+    H: [const] InnerProduct64<RH>,
+    T: Tuple + [const] InnerProduct64<RT>,
+    RH: Copy,
+    RT: Copy,
+{
+    fn inner_product64(self, stride: Til<RH, RT>, acc: int64) -> int64 {
+        let acc1 = self.0.inner_product64(stride.0, acc);
+        self.1.inner_product64(stride.1, acc1)
+    }
+}
+
+/// Freestanding 64-bit inner product initialized at zero.
+pub const fn inner_product64<S: [const] InnerProduct64<D>, D>(coord: S, stride: D) -> int64 {
+    coord.inner_product64(stride, 0)
+}
+
+/// 64-bit coordinate-stride offset. Widens before multiplication and accumulation.
+pub const trait IntegerOffset64<D>: Copy {
+    /// Computes the coordinate-stride inner product in [`int64`].
+    fn integer_offset64(self, stride: D) -> int64;
+}
+
+const impl<C, D> IntegerOffset64<D> for C
+where
+    C: [const] InnerProduct64<D>,
+{
+    #[inline(always)]
+    fn integer_offset64(self, stride: D) -> int64 {
+        inner_product64(self, stride)
     }
 }
 
@@ -378,6 +446,76 @@ pub const fn prefix_product_with<S: [const] PrefixProduct<Init>, Init>(
 /// ```
 pub const fn prefix_product<S: [const] PrefixProduct>(shape: S) -> S::Stride {
     shape.prefix_product(Int::<1>)
+}
+
+/// Walks a shape to emit compact 64-bit prefix-product strides.
+#[doc(hidden)]
+pub const trait PrefixProduct64Walk: [const] Shape {
+    /// Compact stride with the same profile as `Self`, using [`int64`] leaves.
+    type Stride: Copy;
+
+    /// Emits the exclusive prefix stride for this subtree and the next seed.
+    fn walk_prefix64(self, init: int64, last: bool) -> (Self::Stride, int64);
+}
+
+const impl PrefixProduct64Walk for Nil {
+    type Stride = Nil;
+
+    fn walk_prefix64(self, init: int64, _: bool) -> (Nil, int64) {
+        (Nil, init)
+    }
+}
+
+const impl<S: [const] ShapeScalar + [const] ShapeSize64> PrefixProduct64Walk for S {
+    type Stride = int64;
+
+    fn walk_prefix64(self, init: int64, last: bool) -> (int64, int64) {
+        let next = if last {
+            init
+        } else {
+            mul64(init, self.size64())
+        };
+        (init, next)
+    }
+}
+
+const impl<H, T> PrefixProduct64Walk for Til<H, T>
+where
+    H: [const] PrefixProduct64Walk,
+    T: [const] Tuple + [const] PrefixProduct64Walk,
+{
+    type Stride = Til<H::Stride, T::Stride>;
+
+    fn walk_prefix64(self, init: int64, last: bool) -> (Self::Stride, int64) {
+        let head_last = last && !HAS_LEAVES::<T>;
+        let (head_stride, head_next) = self.0.walk_prefix64(init, head_last);
+        let (tail_stride, tail_next) = self.1.walk_prefix64(head_next, last);
+        (Til(head_stride, tail_stride), tail_next)
+    }
+}
+
+/// Exclusive 64-bit prefix product of shape leaves.
+///
+/// Widens every extent before multiplying, so compact strides can exceed [`int::MAX`].
+pub const trait PrefixProduct64: [const] Shape {
+    /// Compact column-major stride with [`int64`] leaves.
+    type Stride: Copy;
+
+    /// Evaluates the exclusive prefix product in checked 64-bit arithmetic.
+    fn prefix_product64(self) -> Self::Stride;
+}
+
+const impl<S: [const] PrefixProduct64Walk> PrefixProduct64 for S {
+    type Stride = S::Stride;
+
+    fn prefix_product64(self) -> Self::Stride {
+        self.walk_prefix64(1, true).0
+    }
+}
+
+/// Compact column-major 64-bit stride of `shape`.
+pub const fn prefix_product64<S: [const] PrefixProduct64>(shape: S) -> S::Stride {
+    shape.prefix_product64()
 }
 
 // ------------------------------------------------------------------

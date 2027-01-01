@@ -338,6 +338,62 @@ const impl<I: [const] Integer> Item for I {
     }
 }
 
+const impl Item for crate::integer::int64 {
+    const RANK: int = 1;
+    const DEPTH: int = 0;
+    const LEAVES: int = 1;
+    const IS_STATIC: bool = false;
+    const INTEGER_LEAVES: bool = false;
+    type Profile = LeafProfile;
+
+    fn known_integer_leaf(value: Option<Self>, index: uint) -> Option<int> {
+        if index != 0 {
+            return None;
+        }
+        match value {
+            Some(v) if crate::integer::fits_int(v) => Some(v as int),
+            _ => None,
+        }
+    }
+
+    fn from_integer_leaves(values: &[int]) -> Option<Self> {
+        match values {
+            [value] => Some(*value as crate::integer::int64),
+            _ => None,
+        }
+    }
+}
+
+const impl<const N: i64> Item for crate::integer::Int64<N> {
+    const RANK: int = 1;
+    const DEPTH: int = 0;
+    const LEAVES: int = 1;
+    const IS_STATIC: bool = true;
+    const STATIC_ITEM: Option<Self> = Some(crate::integer::Int64);
+    const INTEGER_LEAVES: bool = false;
+    type Profile = LeafProfile;
+
+    fn known_integer_leaf(_: Option<Self>, index: uint) -> Option<int> {
+        if index != 0 {
+            return None;
+        }
+        if crate::integer::fits_int(N) {
+            Some(N as int)
+        } else {
+            None
+        }
+    }
+
+    fn from_integer_leaves(values: &[int]) -> Option<Self> {
+        match values {
+            [value] if crate::integer::fits_int(N) && *value as i64 == N => {
+                Some(crate::integer::Int64)
+            }
+            _ => None,
+        }
+    }
+}
+
 const impl<V: [const] F2Scalar> Item for F2<V> {
     const RANK: int = 1;
     const DEPTH: int = 0;
@@ -407,11 +463,13 @@ pub const trait FlatTuple: [const] Tuple {}
 const impl FlatTuple for Nil {}
 const impl<H: [const] Leaf, T: [const] FlatTuple> FlatTuple for Til<H, T> {}
 
-/// Hierarchical [`Tuple`] containing integers (`int`, `Int<N>`) and [`Nil`].
+/// Hierarchical [`Tuple`] containing integers (`int`, `Int<N>`, `int64`, `Int64<N>`) and [`Nil`].
 pub const trait IntTuple: [const] Tuple {}
 const impl IntTuple for Nil {}
 const impl<T: [const] IntTuple> IntTuple for Til<Nil, T> {}
 const impl<I: [const] Integer, T: [const] IntTuple> IntTuple for Til<I, T> {}
+const impl<T: [const] IntTuple> IntTuple for Til<crate::integer::int64, T> {}
+const impl<const N: i64, T: [const] IntTuple> IntTuple for Til<crate::integer::Int64<N>, T> {}
 const impl<HH: [const] Item, HT: [const] Tuple, T: [const] IntTuple> IntTuple
     for Til<Til<HH, HT>, T>
 where

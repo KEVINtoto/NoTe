@@ -58,12 +58,13 @@ use crate::basis::{
     MakeBasisLikeTopProfile, make_basis_like,
 };
 use crate::f2::{F2, F2Scalar};
-use crate::integer::{Int, eq, int};
-use crate::shape::{Crd2Crd, IndexToCoord, Shape, crd2crd};
+use crate::integer::{Int, eq, int, int64};
+use crate::shape::{Crd2Crd, IndexToCoord, Shape, ShapeSize64, crd2crd};
 use crate::slice::Slice;
 use crate::stride::{
-    Coshape, Idx2CrdWithStride, InnerProduct, LinearBounds, PrefixProduct, Stride, SuffixProduct,
-    idx2crd_with_stride, inner_product, prefix_product, prefix_product_with, same_path,
+    Coshape, Idx2CrdWithStride, InnerProduct, InnerProduct64, LinearBounds, LinearBounds64,
+    PrefixProduct, PrefixProduct64, Stride, SuffixProduct, idx2crd_with_stride, inner_product,
+    inner_product64, prefix_product, prefix_product_with, prefix_product64, same_path,
     suffix_product, suffix_product_with,
 };
 use crate::tuple::{
@@ -263,6 +264,14 @@ const impl<const N: int> IsLayout for Int<N> {
     const IS_LAYOUT: bool = false;
 }
 
+const impl IsLayout for int64 {
+    const IS_LAYOUT: bool = false;
+}
+
+const impl<const N: i64> IsLayout for crate::integer::Int64<N> {
+    const IS_LAYOUT: bool = false;
+}
+
 const impl<V: Copy> IsLayout for F2<V> {
     const IS_LAYOUT: bool = false;
 }
@@ -307,6 +316,12 @@ pub const trait OffsetAndSlice<C> {
 pub type OffsetAndSliceOutput<L, C> = (
     <L as OffsetAndSlice<C>>::Offset,
     Layout<<L as OffsetAndSlice<C>>::SlicedShape, <L as OffsetAndSlice<C>>::SlicedStride>,
+);
+
+/// Output `(offset, sliced_layout)` pair produced by [`Layout::offset_and_slice64`].
+pub type OffsetAndSlice64Output<S, D, C> = (
+    int64,
+    Layout<<C as SliceBy<S>>::Output, <C as SliceBy<D>>::Output>,
 );
 
 const impl<S, D, C> OffsetAndSlice<C> for Layout<S, D>
@@ -365,6 +380,14 @@ impl<S, D> Layout<S, D> {
         S: [const] Shape,
     {
         self.shape.size()
+    }
+
+    /// Returns the domain size as a checked [`int64`], widening before multiplication.
+    pub const fn size64(&self) -> int64
+    where
+        S: [const] ShapeSize64,
+    {
+        self.shape.size64()
     }
 
     /// Returns `true` iff any shape leaf equals zero.
@@ -442,6 +465,17 @@ impl<S, D> Layout<S, D> {
         self.shape.linear_bounds(self.stride)
     }
 
+    /// Computes the reachable `[min_offset, max_offset]` interval in checked [`int64`].
+    ///
+    /// Shape and stride leaves are widened before `(extent - 1) * stride` and accumulation.
+    pub const fn linear_bounds64(&self) -> Option<(int64, int64)>
+    where
+        S: [const] LinearBounds64<D>,
+        D: Stride<S>,
+    {
+        self.shape.linear_bounds64(self.stride)
+    }
+
     /// Computes the total size of the codomain (`size(coshape(self))`).
     pub const fn cosize(&self) -> int
     where
@@ -472,6 +506,33 @@ impl<S, D> Layout<S, D> {
         <C as IndexToCoord<S>>::Output: [const] InnerProduct<D>,
     {
         inner_product(crate::shape::idx2crd(coord, &self.shape), self.stride)
+    }
+
+    /// Evaluates the layout at `coord` with checked 64-bit arithmetic.
+    pub const fn call64<C>(&self, coord: C) -> int64
+    where
+        S: Shape,
+        D: Copy,
+        C: [const] IndexToCoord<S>,
+        <C as IndexToCoord<S>>::Output: [const] InnerProduct64<D>,
+    {
+        inner_product64(crate::shape::idx2crd(coord, &self.shape), self.stride)
+    }
+
+    /// 64-bit counterpart of [`Layout::offset_and_slice`].
+    pub const fn offset_and_slice64<C>(&self, coord: C) -> OffsetAndSlice64Output<S, D, C>
+    where
+        S: [const] Shape,
+        D: [const] Stride<S>,
+        C: Copy + [const] IndexToCoord<S> + [const] SliceBy<S> + [const] SliceBy<D>,
+        <C as IndexToCoord<S>>::Output: [const] InnerProduct64<D>,
+        <C as SliceBy<S>>::Output: [const] Shape,
+        <C as SliceBy<D>>::Output: Stride<<C as SliceBy<S>>::Output>,
+    {
+        let offset = self.call64(coord);
+        let sliced_shape = slice_by(&coord, &self.shape);
+        let sliced_stride = slice_by(&coord, &self.stride);
+        (offset, Layout::new(sliced_shape, sliced_stride))
     }
 
     /// Evaluates `coord` (which may contain `..` wildcards) to a codomain offset and
@@ -641,6 +702,21 @@ where
         S: [const] PrefixProduct,
     {
         let stride = prefix_product(shape);
+        Self::new(shape, stride)
+    }
+}
+
+impl<S: Shape> Layout<S, <S as PrefixProduct64>::Stride>
+where
+    S: PrefixProduct64,
+    <S as PrefixProduct64>::Stride: Stride<S>,
+{
+    /// Compact column-major layout whose strides are computed in checked [`int64`].
+    pub const fn from_shape64(shape: S) -> Self
+    where
+        S: [const] PrefixProduct64,
+    {
+        let stride = prefix_product64(shape);
         Self::new(shape, stride)
     }
 }
@@ -915,6 +991,30 @@ macro_rules! impl_scalar_eq_matrix {
 
 impl_scalar_eq_matrix!(int, []);
 impl_scalar_eq_matrix!(Int<L>, [const L: int,]);
+
+const impl LayoutItemEq<int64> for int64 {
+    fn layout_item_eq(&self, rhs: &int64) -> bool {
+        *self == *rhs
+    }
+}
+
+const impl<const N: i64> LayoutItemEq<crate::integer::Int64<N>> for crate::integer::Int64<N> {
+    fn layout_item_eq(&self, _: &crate::integer::Int64<N>) -> bool {
+        true
+    }
+}
+
+const impl<const N: i64> LayoutItemEq<int64> for crate::integer::Int64<N> {
+    fn layout_item_eq(&self, rhs: &int64) -> bool {
+        N == *rhs
+    }
+}
+
+const impl<const N: i64> LayoutItemEq<crate::integer::Int64<N>> for int64 {
+    fn layout_item_eq(&self, _: &crate::integer::Int64<N>) -> bool {
+        *self == N
+    }
+}
 
 const impl<L: [const] F2Scalar, R: [const] F2Scalar> LayoutItemEq<F2<R>> for F2<L> {
     fn layout_item_eq(&self, rhs: &F2<R>) -> bool {

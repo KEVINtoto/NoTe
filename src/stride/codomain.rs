@@ -45,8 +45,8 @@ use crate::basis::{
 };
 use crate::f2::{F2, F2OrOutput, F2OrScalar, F2Scalar, ValidF2Value, clmul_maybe_swap};
 use crate::integer::{
-    ArithAdd, BOTH_STATIC, INCREASE, IS_NON_NEG, Int, Integer, Sum, add, bit_length, bitor, int,
-    mul, shiftl, sub, uint,
+    ArithAdd, BOTH_STATIC, INCREASE, IS_NON_NEG, Int, Integer, Sum, WideInteger, add, add64,
+    bit_length, bitor, int, int64, mul, mul64, shiftl, sub, sub64, uint, widen64,
 };
 use crate::shape::{Shape, ShapeScalar, ValidShapeExtent};
 use crate::tuple::{Item, Leaf, Nil, Til, Tuple};
@@ -1485,4 +1485,112 @@ pub const fn linear_bounds<S: [const] LinearBounds<D>, D: Stride<S>>(
     stride: D,
 ) -> Option<(int, int)> {
     shape.linear_bounds(stride)
+}
+
+/// Accumulator tracking reachable 64-bit linear offsets across integer-strided leaves.
+#[doc(hidden)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LinearBoundsAcc64 {
+    /// No non-zero leaf spans accumulated yet (`[0, 0]`).
+    Zero,
+    /// Integer-strided closed offset interval `[min, max]`.
+    Integer(int64, int64),
+}
+
+impl LinearBoundsAcc64 {
+    /// Combines an integer leaf span `(s - 1) * d` into the running 64-bit bounds.
+    #[doc(hidden)]
+    pub const fn push_integer_span(self, span: int64) -> Self {
+        let (lo_d, hi_d) = if span < 0 { (span, 0) } else { (0, span) };
+        match self {
+            Self::Zero => Self::Integer(lo_d, hi_d),
+            Self::Integer(lo, hi) => Self::Integer(add64(lo, lo_d), add64(hi, hi_d)),
+        }
+    }
+
+    /// Finalizes the accumulated bounds into a closed `[min_offset, max_offset]` interval.
+    #[doc(hidden)]
+    pub const fn finish(self) -> (int64, int64) {
+        match self {
+            Self::Zero => (0, 0),
+            Self::Integer(lo, hi) => (lo, hi),
+        }
+    }
+}
+
+/// Walks a congruent `(shape, stride)` pair to fold reachable 64-bit linear offset bounds.
+///
+/// Shape and stride leaves are widened to [`int64`] before `(extent - 1) * stride`.
+#[doc(hidden)]
+pub const trait LinearBoundsWalk64<S: Shape>: Copy {
+    fn walk_linear_bounds64(self, shape: S, acc: LinearBoundsAcc64) -> LinearBoundsAcc64;
+}
+
+const impl LinearBoundsWalk64<Nil> for Nil {
+    fn walk_linear_bounds64(self, _: Nil, acc: LinearBoundsAcc64) -> LinearBoundsAcc64 {
+        acc
+    }
+}
+
+const impl<S: [const] ShapeScalar, W: [const] WideInteger> LinearBoundsWalk64<S> for W {
+    fn walk_linear_bounds64(self, shape: S, acc: LinearBoundsAcc64) -> LinearBoundsAcc64 {
+        let max_c = sub64(widen64(shape.value()), 1);
+        let span = mul64(max_c, widen64(self));
+        acc.push_integer_span(span)
+    }
+}
+
+const impl<S: [const] ShapeScalar> LinearBoundsWalk64<S> for BasisCombination<Nil> {
+    fn walk_linear_bounds64(self, _: S, acc: LinearBoundsAcc64) -> LinearBoundsAcc64 {
+        acc
+    }
+}
+
+const impl<SH, ST, DH, DT> LinearBoundsWalk64<Til<SH, ST>> for Til<DH, DT>
+where
+    SH: [const] Shape,
+    ST: Tuple + [const] Shape,
+    DH: [const] LinearBoundsWalk64<SH>,
+    DT: Tuple + [const] LinearBoundsWalk64<ST>,
+{
+    fn walk_linear_bounds64(self, shape: Til<SH, ST>, acc: LinearBoundsAcc64) -> LinearBoundsAcc64 {
+        let acc1 = self.0.walk_linear_bounds64(shape.0, acc);
+        self.1.walk_linear_bounds64(shape.1, acc1)
+    }
+}
+
+/// 64-bit reachable linear offset interval of an integer-strided layout.
+///
+/// Shape extents and stride leaves are widened before multiplication and accumulation,
+/// including when every leaf is a 32-bit integer.
+pub const trait LinearBounds64<D: Stride<Self>>: [const] Shape {
+    /// Returns `None` if `self` has any zero extent, or `Some((min_offset, max_offset))`.
+    fn linear_bounds64(self, stride: D) -> Option<(int64, int64)>;
+}
+
+const impl<S, D> LinearBounds64<D> for S
+where
+    S: [const] Shape,
+    D: Stride<S> + [const] LinearBoundsWalk64<S>,
+{
+    fn linear_bounds64(self, stride: D) -> Option<(int64, int64)> {
+        if self.has_zero() {
+            None
+        } else {
+            Some(
+                stride
+                    .walk_linear_bounds64(self, LinearBoundsAcc64::Zero)
+                    .finish(),
+            )
+        }
+    }
+}
+
+/// Returns the reachable 64-bit linear offset interval for a congruent integer-strided
+/// `(shape, stride)` pair, or `None` when `shape` has a zero extent.
+pub const fn linear_bounds64<S: [const] LinearBounds64<D>, D: Stride<S>>(
+    shape: S,
+    stride: D,
+) -> Option<(int64, int64)> {
+    shape.linear_bounds64(stride)
 }
