@@ -18,7 +18,7 @@ use noodte::tensor::{
     make_tensor_mut,
 };
 use noodte::tuple::Nil;
-use noodte::{int_tuple, tuple};
+use noodte::{f2, int_tuple, tuple};
 
 struct Output<'a>(&'a mut [u16]);
 impl AccessorBase for Output<'_> {}
@@ -217,6 +217,62 @@ fn make_tensor_mut_checks_capacity_of_offset_accessor() {
         );
     }));
     assert!(rejected.is_err());
+}
+
+#[test]
+fn exclusive_static_coordinates_and_f2_complete_coordinates() {
+    let mut buf = [0.0f32, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0];
+    let layout = Layout::new(
+        int_tuple![Int::<2>, Int::<4>],
+        int_tuple![Int::<4>, Int::<1>],
+    );
+    let mut tensor = make_tensor_mut(&mut buf, layout);
+
+    tensor.set(tuple![Int::<1>, Int::<2>], 42.0);
+    assert_eq!(tensor.at_mut(tuple![Int::<1>, Int::<2>]), 42.0);
+    {
+        let mut row = tensor.at_mut(tuple![Int::<1>, ..]);
+        assert_eq!(row.accessor.offset_index(), 4);
+        assert_eq!(row.at(Int::<2>), 42.0);
+        row.set(Int::<3>, 43.0);
+    }
+    assert_eq!(tensor.at(tuple![Int::<1>, Int::<3>]), 43.0);
+
+    let consumed = make_tensor_mut(&mut buf, layout);
+    assert_eq!(consumed.into_at(tuple![Int::<1>, Int::<2>]), 42.0);
+    let consumed = make_tensor_mut(&mut buf, layout);
+    let row = consumed.into_at(tuple![Int::<1>, ..]);
+    assert_eq!(row.accessor.offset_index(), 4);
+    assert_eq!(row.at(Int::<3>), 43.0);
+
+    let mut empty: [f32; 0] = [];
+    let empty_layout = Layout::new(
+        int_tuple![Int::<2>, Int::<0>],
+        int_tuple![Int::<1>, Int::<1>],
+    );
+    let mut empty_tensor = make_tensor_mut(&mut empty, empty_layout);
+    {
+        let mut row = empty_tensor.at_mut(tuple![Int::<1>, ..]);
+        assert_eq!(row.accessor.offset_index(), 0);
+        assert!(row.contiguous_slice_mut().is_empty());
+    }
+    let row = empty_tensor.into_at(tuple![Int::<1>, ..]);
+    assert_eq!(row.accessor.offset_index(), 0);
+
+    let mut f2_buf: [f32; 16] = core::array::from_fn(|i| i as f32);
+    let f2_layout = Layout::new(
+        int_tuple![Int::<4>, Int::<4>],
+        tuple![f2!(Int::<1>), f2!(Int::<4>)],
+    );
+    let mut f2_tensor = make_tensor_mut(&mut f2_buf, f2_layout);
+    let expected = f2_tensor.at(tuple![1i32, 2i32]);
+    assert_eq!(f2_tensor.at_mut(tuple![1i32, 2i32]), expected);
+    assert_eq!(f2_tensor.at_mut(tuple![Int::<1>, Int::<2>]), expected);
+
+    let f2_consumed = make_tensor_mut(&mut f2_buf, f2_layout);
+    assert_eq!(f2_consumed.into_at(tuple![1i32, 2i32]), expected);
+    let f2_consumed = make_tensor_mut(&mut f2_buf, f2_layout);
+    assert_eq!(f2_consumed.into_at(tuple![Int::<1>, Int::<2>]), expected);
 }
 
 #[test]

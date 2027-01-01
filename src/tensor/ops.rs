@@ -69,8 +69,9 @@ use crate::algebra::logical_divide::{
     FlatDivide, LogicalDivide, LogicalDivideAt, RegroupFlat, RegroupTiled, TiledDivide,
     ZippedDivide, ZippedDivideAt,
 };
+use crate::basis::BasisCombination;
 use crate::integer::{Integer, add, int, mul};
-use crate::layout::{GetFlatCoord, Layout, OffsetAndSlice, OffsetAndSliceOutput};
+use crate::layout::{GetFlatCoord, Layout, OffsetAndSlice};
 use crate::shape::{InBounds, IntegerCoordinate, Shape, ShapeScalar};
 use crate::stride::{IntegerOffset, LinearBounds, Stride};
 use crate::tuple::{
@@ -79,7 +80,7 @@ use crate::tuple::{
 };
 
 use super::accessor::{
-    Accessor, AccessorOffset, AccessorOffsetInto, AccessorOffsetMut, MutableAccessor,
+    Accessor, AccessorOffset, AccessorOffsetInto, AccessorOffsetMut, LinearOffset, MutableAccessor,
     SliceMutAccessor,
 };
 use super::{AccessorBase, Tensor};
@@ -186,6 +187,8 @@ where
 }
 
 /// Exclusive mutable indexing/slicing dispatch for accessors that reborrow through `&mut self`.
+///
+/// `offset` is evaluated lazily so empty exclusive slices can skip layout evaluation.
 #[doc(hidden)]
 pub trait TensorIndexMutDispatch<A, Off> {
     /// Element value (complete coordinate) or exclusive sub-[`Tensor`] (slicing coordinate).
@@ -193,14 +196,15 @@ pub trait TensorIndexMutDispatch<A, Off> {
     where
         A: 'short;
 
-    /// Evaluates or slices `accessor` at `offset`.
-    fn index_dispatch_mut<'short>(
+    /// Evaluates or slices `accessor`, calling `offset` only when the offset is needed.
+    fn index_dispatch_mut<'short, GetOffset>(
         self,
         accessor: &'short mut A,
-        offset: Off,
+        offset: GetOffset,
     ) -> Self::Output<'short>
     where
-        A: 'short;
+        A: 'short,
+        GetOffset: FnOnce() -> Off;
 }
 
 impl<A, Off> TensorIndexMutDispatch<A, Off> for Layout<Nil, Nil>
@@ -212,21 +216,23 @@ where
     where
         A: 'short;
 
-    fn index_dispatch_mut<'short>(
+    fn index_dispatch_mut<'short, GetOffset>(
         self,
         accessor: &'short mut A,
-        offset: Off,
+        offset: GetOffset,
     ) -> Self::Output<'short>
     where
         A: 'short,
+        GetOffset: FnOnce() -> Off,
     {
-        accessor.load(offset)
+        accessor.load(offset())
     }
 }
 
 impl<A, Off, SH, ST, DH, DT> TensorIndexMutDispatch<A, Off> for Layout<Til<SH, ST>, Til<DH, DT>>
 where
-    A: AccessorOffsetMut<Off>,
+    A: AccessorOffsetMut<int>,
+    Off: ExclusiveSliceOffset,
     SH: Shape,
     ST: Tuple + Shape,
     DH: Stride<SH>,
@@ -237,16 +243,22 @@ where
     where
         A: 'short;
 
-    fn index_dispatch_mut<'short>(
+    fn index_dispatch_mut<'short, GetOffset>(
         self,
         accessor: &'short mut A,
-        offset: Off,
+        offset: GetOffset,
     ) -> Self::Output<'short>
     where
         A: 'short,
+        GetOffset: FnOnce() -> Off,
     {
+        let delta = if self.has_zero() {
+            0
+        } else {
+            offset().exclusive_slice_offset()
+        };
         Tensor {
-            accessor: accessor.offset_mut(offset),
+            accessor: accessor.offset_mut(delta),
             layout: self,
         }
     }
@@ -275,7 +287,6 @@ where
             SlicedShape = <C as SliceBy<S>>::Output,
             SlicedStride = <C as SliceBy<D>>::Output,
         >,
-    <Layout<S, D> as OffsetAndSlice<C>>::Offset: EmptySliceOffset,
     Layout<
         <Layout<S, D> as OffsetAndSlice<C>>::SlicedShape,
         <Layout<S, D> as OffsetAndSlice<C>>::SlicedStride,
@@ -290,19 +301,27 @@ where
         Self: 'short;
 
     fn tensor_at_mut<'short>(&'short mut self, coord: C) -> Self::Output<'short> {
-        let (offset, sliced) = exclusive_slice_offset(&self.layout, coord);
-        sliced.index_dispatch_mut(&mut self.accessor, offset)
+        let sliced = Layout::new(
+            slice_by(&coord, &self.layout.shape),
+            slice_by(&coord, &self.layout.stride),
+        );
+        let layout = &self.layout;
+        sliced.index_dispatch_mut(&mut self.accessor, || layout.offset_and_slice(coord).0)
     }
 }
 
 /// Consuming exclusive indexing/slicing dispatch.
+///
+/// `offset` is evaluated lazily so empty exclusive slices can skip layout evaluation.
 #[doc(hidden)]
 pub trait TensorIndexIntoDispatch<A, Off> {
     /// Element value or consumed exclusive sub-[`Tensor`].
     type Output;
 
-    /// Evaluates or slices a consumed `accessor` at `offset`.
-    fn index_dispatch_into(self, accessor: A, offset: Off) -> Self::Output;
+    /// Evaluates or slices a consumed `accessor`, calling `offset` only when needed.
+    fn index_dispatch_into<GetOffset>(self, accessor: A, offset: GetOffset) -> Self::Output
+    where
+        GetOffset: FnOnce() -> Off;
 }
 
 impl<A, Off> TensorIndexIntoDispatch<A, Off> for Layout<Nil, Nil>
@@ -311,14 +330,18 @@ where
 {
     type Output = A::Item;
 
-    fn index_dispatch_into(self, accessor: A, offset: Off) -> Self::Output {
-        accessor.load(offset)
+    fn index_dispatch_into<GetOffset>(self, accessor: A, offset: GetOffset) -> Self::Output
+    where
+        GetOffset: FnOnce() -> Off,
+    {
+        accessor.load(offset())
     }
 }
 
 impl<A, Off, SH, ST, DH, DT> TensorIndexIntoDispatch<A, Off> for Layout<Til<SH, ST>, Til<DH, DT>>
 where
-    A: AccessorOffsetInto<Off>,
+    A: AccessorOffsetInto<int>,
+    Off: ExclusiveSliceOffset,
     SH: Shape,
     ST: Tuple + Shape,
     DH: Stride<SH>,
@@ -326,9 +349,17 @@ where
 {
     type Output = Tensor<A::Output, Layout<Til<SH, ST>, Til<DH, DT>>>;
 
-    fn index_dispatch_into(self, accessor: A, offset: Off) -> Self::Output {
+    fn index_dispatch_into<GetOffset>(self, accessor: A, offset: GetOffset) -> Self::Output
+    where
+        GetOffset: FnOnce() -> Off,
+    {
+        let delta = if self.has_zero() {
+            0
+        } else {
+            offset().exclusive_slice_offset()
+        };
         Tensor {
-            accessor: accessor.offset_into(offset),
+            accessor: accessor.offset_into(delta),
             layout: self,
         }
     }
@@ -355,7 +386,6 @@ where
             SlicedShape = <C as SliceBy<S>>::Output,
             SlicedStride = <C as SliceBy<D>>::Output,
         >,
-    <Layout<S, D> as OffsetAndSlice<C>>::Offset: EmptySliceOffset,
     Layout<
         <Layout<S, D> as OffsetAndSlice<C>>::SlicedShape,
         <Layout<S, D> as OffsetAndSlice<C>>::SlicedStride,
@@ -367,57 +397,28 @@ where
     > as TensorIndexIntoDispatch<A, <Layout<S, D> as OffsetAndSlice<C>>::Offset>>::Output;
 
     fn tensor_into_at(self, coord: C) -> Self::Output {
-        let (offset, sliced) = exclusive_slice_offset(&self.layout, coord);
-        sliced.index_dispatch_into(self.accessor, offset)
+        let sliced = Layout::new(
+            slice_by(&coord, &self.layout.shape),
+            slice_by(&coord, &self.layout.stride),
+        );
+        sliced.index_dispatch_into(self.accessor, || self.layout.offset_and_slice(coord).0)
     }
 }
 
-/// Offset used by exclusive slicing. Empty sliced domains keep the parent offset.
-fn exclusive_slice_offset<S, D, C>(
-    layout: &Layout<S, D>,
-    coord: C,
-) -> OffsetAndSliceOutput<Layout<S, D>, C>
-where
-    S: Shape,
-    D: Stride<S>,
-    C: SliceBy<S> + SliceBy<D>,
-    Layout<S, D>: OffsetAndSlice<
-            C,
-            SlicedShape = <C as SliceBy<S>>::Output,
-            SlicedStride = <C as SliceBy<D>>::Output,
-        >,
-    <C as SliceBy<S>>::Output: Shape,
-    <C as SliceBy<D>>::Output: Stride<<C as SliceBy<S>>::Output>,
-    <Layout<S, D> as OffsetAndSlice<C>>::Offset: EmptySliceOffset,
-{
-    let sliced = Layout::new(
-        slice_by(&coord, &layout.shape),
-        slice_by(&coord, &layout.stride),
-    );
-    let offset = if sliced.shape.has_zero() {
-        EmptySliceOffset::empty_slice_offset()
-    } else {
-        layout.offset_and_slice(coord).0
-    };
-    (offset, sliced)
-}
-
-/// Zero layout offset used when an exclusive slice has an empty domain.
-trait EmptySliceOffset {
-    fn empty_slice_offset() -> Self;
-}
-
-impl EmptySliceOffset for int {
-    fn empty_slice_offset() -> Self {
-        0
+/// Integer-like layout offsets that exclusive slicing can flatten to [`int`].
+///
+/// [`F2`](crate::f2::F2) offsets are excluded so exclusive subviews cannot drop XOR origins.
+trait ExclusiveSliceOffset: LinearOffset {
+    fn exclusive_slice_offset(self) -> int {
+        self.linear_offset()
     }
 }
 
-impl EmptySliceOffset for crate::integer::Int<0> {
-    fn empty_slice_offset() -> Self {
-        crate::integer::Int::<0>
-    }
-}
+impl<I: Integer> ExclusiveSliceOffset for I {}
+
+impl ExclusiveSliceOffset for Nil {}
+
+impl ExclusiveSliceOffset for BasisCombination<Nil> {}
 
 // ------------------------------------------------------------------
 // Callable const Fn/FnMut/FnOnce on Tensor (1 to 6 coordinate arguments)
@@ -729,6 +730,8 @@ impl<A, L> Tensor<A, L> {
     ///
     /// Exclusive accessors such as [`SliceMutAccessor`] use this path so a child view keeps
     /// the parent borrowed. Shared `Copy` accessors continue to use [`at`](Self::at).
+    /// Empty exclusive slices keep the parent offset. Exclusive subviews shift by a flattened
+    /// [`int`] offset, so custom accessors must implement [`AccessorOffsetMut`] for [`int`].
     pub fn at_mut<C>(&mut self, coord: C) -> <Self as TensorIndexMut<C>>::Output<'_>
     where
         Self: TensorIndexMut<C>,
@@ -737,6 +740,9 @@ impl<A, L> Tensor<A, L> {
     }
 
     /// Reads or exclusively slices `self` at `coord` by consuming the tensor.
+    ///
+    /// Empty exclusive slices keep the parent offset. Exclusive subviews shift by a flattened
+    /// [`int`] offset, so custom accessors must implement [`AccessorOffsetInto`] for [`int`].
     pub fn into_at<C>(self, coord: C) -> <Self as TensorIndexInto<C>>::Output
     where
         Self: TensorIndexInto<C>,

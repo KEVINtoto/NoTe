@@ -171,7 +171,8 @@ pub const trait AccessorOffset<Off>: AccessorBase {
 /// Offsetting an exclusive accessor by borrowing it mutably.
 ///
 /// The returned accessor reborrows the parent, so the parent stays borrowed for the
-/// lifetime of the child view.
+/// lifetime of the child view. Exclusive tensor slicing shifts by a flattened [`int`]
+/// offset, including a zero offset for empty subviews.
 pub trait AccessorOffsetMut<Off>: AccessorBase {
     /// Shifted accessor type, borrowing `self` for `'short`.
     type Output<'short>: AccessorBase
@@ -183,6 +184,9 @@ pub trait AccessorOffsetMut<Off>: AccessorBase {
 }
 
 /// Offsetting an exclusive accessor by consuming it.
+///
+/// Exclusive tensor slicing shifts by a flattened [`int`] offset, including a zero offset
+/// for empty subviews.
 pub trait AccessorOffsetInto<Off>: AccessorBase {
     /// Shifted accessor type.
     type Output: AccessorBase;
