@@ -19,9 +19,10 @@
 //! # Core Types & Submodules
 //!
 //! - [`mod@accessor`]: Accessor traits ([`AccessorBase`], [`LinearOffset`], [`AccessorOffset`],
-//!   [`Accessor`], [`MutableAccessor`], [`IntoLinearAccessor`]) and pure `#![no_std]` backends
-//!   ([`SliceAccessor`], [`CellAccessor`], [`ArrayEngine`], [`Ptr`], [`F2OffsetAccessor`],
-//!   [`ImplicitAccessor`], [`TransformAccessor`], [`OutOfBoundsAccessor`]).
+//!   [`AccessorOffsetMut`], [`AccessorOffsetInto`], [`Accessor`], [`MutableAccessor`],
+//!   [`IntoLinearAccessor`]) and pure `#![no_std]` backends
+//!   ([`SliceAccessor`], [`CellAccessor`], [`SliceMutAccessor`], [`ArrayEngine`], [`Ptr`],
+//!   [`F2OffsetAccessor`], [`ImplicitAccessor`], [`TransformAccessor`], [`OutOfBoundsAccessor`]).
 //! - [`mod@ops`]: Indexing/slicing ([`TensorIndex`], [`TensorSet`]), bounds-checked integer
 //!   access ([`Tensor::validate_layout`], [`Tensor::try_get`], [`Tensor::get_in_bounds`],
 //!   [`Tensor::try_set`], [`Tensor::set_in_bounds`], [`Tensor::try_slice`],
@@ -31,7 +32,7 @@
 //! - [`mod@paged`]: Logical rows mapped to contiguous physical page segments
 //!   ([`paged::PageSegment`], [`paged::PageTable`]).
 //! - **Tensor core**: [`Tensor`], [`IsTensor`], [`is_tensor`], [`identity_tensor`],
-//!   [`IntoTensorLayout`], [`make_tensor`], [`OWNED_STORAGE_LEN`], [`OwnedStorage`],
+//!   [`IntoTensorLayout`], [`make_tensor`], [`make_tensor_mut`], [`OWNED_STORAGE_LEN`], [`OwnedStorage`],
 //!   [`OwnedStorageFilled`], [`OwnedTensor`], [`OwnedTensorFilled`], [`make_owned_tensor`],
 //!   [`make_owned_tensor_with`], [`make_tensor_like`], and [`make_fragment_like`].
 //!
@@ -130,6 +131,57 @@
 //! let _ = local_tile(layout, int_tuple![Int::<4>, Int::<6>], int_tuple![1i32, 1i32]);
 //! ```
 //!
+//! A non-`Copy` exclusive accessor can be paired with a layout through [`Tensor::new`]:
+//!
+//! ```
+//! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
+//! # #![allow(incomplete_features)]
+//! use noodte::integer::Int;
+//! use noodte::layout::Layout;
+//! use noodte::tensor::{AccessorBase, Tensor};
+//!
+//! struct Output<'a>(&'a mut [u16]);
+//! impl AccessorBase for Output<'_> {}
+//!
+//! let mut buf = [0u16; 4];
+//! let tensor = Tensor::new(Output(&mut buf), Layout::from_shape(Int::<4>));
+//! let _ = tensor.accessor.0.len();
+//! ```
+//!
+//! Exclusive tensors are not `Copy`:
+//!
+//! ```compile_fail,E0382
+//! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
+//! # #![allow(incomplete_features)]
+//! use noodte::integer::Int;
+//! use noodte::tensor::make_tensor_mut;
+//!
+//! let mut buf = [0.0f32; 4];
+//! let tensor = make_tensor_mut(&mut buf, Int::<4>);
+//! let moved = tensor;
+//! let _ = tensor.size();
+//! let _ = moved.size();
+//! ```
+//!
+//! Writing through an exclusive tensor while a child view is live fails at compile time:
+//!
+//! ```compile_fail,E0499
+//! # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
+//! # #![allow(incomplete_features)]
+//! use noodte::tensor::make_tensor_mut;
+//! use noodte::{int_tuple, tuple};
+//! use noodte::integer::Int;
+//!
+//! let mut buf = [0.0f32; 8];
+//! let mut tensor = make_tensor_mut(
+//!     &mut buf,
+//!     noodte::layout::Layout::new(int_tuple![Int::<2>, Int::<4>], int_tuple![Int::<4>, Int::<1>]),
+//! );
+//! let mut row = tensor.slice_in_bounds_mut(tuple![0i32, ..]);
+//! tensor.set(tuple![1i32, 0i32], 1.0);
+//! row.set(0i32, 2.0);
+//! ```
+//!
 //! Passing a non-accessor value to [`Tensor::new`] fails at compile time:
 //!
 //! ```compile_fail,E0277
@@ -144,13 +196,14 @@
 //!
 //! # Notes
 //!
-//! - Every built-in accessor and `Tensor` is `Copy` and `#![no_std]` with zero heap allocation;
-//!   [`SliceAccessor`], [`Ptr::from_raw`], [`F2OffsetAccessor`], [`ImplicitAccessor`],
-//!   [`TransformAccessor`], [`OutOfBoundsAccessor`], [`ArrayEngine::new`]/[`ArrayEngine::splat`],
-//!   [`identity_tensor`], [`make_tensor`] (over immutable slices/arrays, [`SliceAccessor`],
-//!   [`CellAccessor`], or [`Ptr`]), [`make_tensor64`] with [`CapacityAccessor`] or
-//!   [`SliceAccessor64`], [`make_owned_tensor_with`], and [`local_tile`] are all
-//!   `const`-evaluable.
+//! - Built-in `Copy` accessors and the `Tensor`s that hold them remain `Copy`. Exclusive
+//!   [`SliceMutAccessor`] views are `#![no_std]`, non-`Copy`, and reborrow instead of duplicating
+//!   the backing `&mut [T]`. [`SliceAccessor`], [`Ptr::from_raw`], [`F2OffsetAccessor`],
+//!   [`ImplicitAccessor`], [`TransformAccessor`], [`OutOfBoundsAccessor`],
+//!   [`ArrayEngine::new`]/[`ArrayEngine::splat`], [`identity_tensor`], [`make_tensor`] (over
+//!   immutable slices/arrays, [`SliceAccessor`], [`CellAccessor`], or [`Ptr`]),
+//!   [`make_tensor64`] with [`CapacityAccessor`] or [`SliceAccessor64`],
+//!   [`make_owned_tensor_with`], and [`local_tile`] are all `const`-evaluable.
 //! - [`make_tensor`] and [`make_owned_tensor`] accept [`F2`]-strided layouts (since [`F2`]
 //!   implements [`LinearOffset`] and [`LinearBounds`]); slicing a memory-backed [`F2`]-strided
 //!   tensor wraps its accessor in [`F2OffsetAccessor`].
@@ -429,6 +482,44 @@ impl<'a, T, S, D> Tensor<CellAccessor<'a, T>, Layout<S, D>> {
     }
 }
 
+impl<'a, T, S, D> Tensor<SliceMutAccessor<'a, T>, Layout<S, D>> {
+    /// Creates an exclusive read/write tensor viewing mutable slice `data` through `layout`.
+    ///
+    /// Unlike [`from_slice_mut`](Self::from_slice_mut), the resulting tensor is not `Copy`.
+    /// Capacity is not checked; use [`make_tensor_mut`] to validate reachable offsets.
+    pub fn from_slice_mut_exclusive(data: &'a mut [T], layout: Layout<S, D>) -> Self
+    where
+        S: Shape,
+        D: Stride<S>,
+    {
+        Self::new(SliceMutAccessor::new(data), layout)
+    }
+
+    /// Reborrows this exclusive tensor as a read-only [`SliceAccessor`] view.
+    pub fn reborrow(&self) -> Tensor<SliceAccessor<'_, T>, Layout<S, D>>
+    where
+        S: Copy,
+        D: Copy,
+    {
+        Tensor {
+            accessor: self.accessor.reborrow(),
+            layout: self.layout,
+        }
+    }
+
+    /// Reborrows this exclusive tensor with a shorter lifetime.
+    pub fn reborrow_mut(&mut self) -> Tensor<SliceMutAccessor<'_, T>, Layout<S, D>>
+    where
+        S: Copy,
+        D: Copy,
+    {
+        Tensor {
+            accessor: self.accessor.reborrow_mut(),
+            layout: self.layout,
+        }
+    }
+}
+
 impl<T, const N: usize, S, D> Tensor<ArrayEngine<T, N>, Layout<S, D>> {
     /// Borrows a read-only view tensor backed by [`SliceAccessor`] (zero-copy, `const`, zero `unsafe`).
     pub const fn view(&self) -> Tensor<SliceAccessor<'_, T>, Layout<S, D>>
@@ -691,6 +782,7 @@ pub const fn make_tensor<B, L>(
 ) -> Tensor<B::Accessor, Layout<L::Shape, L::Stride>>
 where
     B: [const] IntoLinearAccessor,
+    B::Accessor: Copy,
     L: [const] IntoTensorLayout,
     L::Shape: [const] LinearBounds<L::Stride>,
 {
@@ -804,6 +896,75 @@ where
         let hi_idx = i64_to_usize(hi);
         assert!(
             hi_idx < total_len,
+            "layout codomain exceeds backing storage bounds",
+        );
+    }
+    Tensor::new(accessor, layout)
+}
+
+/// Exclusive mutable storage that can be bound by [`make_tensor_mut`].
+///
+/// Implemented for `&mut [T]`, `&mut [T; N]`, and an already constructed
+/// [`SliceMutAccessor`], including accessors that already carry a nonzero offset.
+pub trait IntoSliceMutAccessor<'a> {
+    /// Element type of the exclusive view.
+    type Item;
+
+    /// Converts `self` into an exclusive accessor, its signed origin, and backing length.
+    fn into_slice_mut_accessor(self) -> (SliceMutAccessor<'a, Self::Item>, int, usize);
+}
+
+impl<'a, T> IntoSliceMutAccessor<'a> for &'a mut [T] {
+    type Item = T;
+
+    fn into_slice_mut_accessor(self) -> (SliceMutAccessor<'a, T>, int, usize) {
+        let len = self.len();
+        (SliceMutAccessor::new(self), 0, len)
+    }
+}
+
+impl<'a, T, const N: usize> IntoSliceMutAccessor<'a> for &'a mut [T; N] {
+    type Item = T;
+
+    fn into_slice_mut_accessor(self) -> (SliceMutAccessor<'a, T>, int, usize) {
+        (SliceMutAccessor::new(self.as_mut_slice()), 0, N)
+    }
+}
+
+impl<'a, T> IntoSliceMutAccessor<'a> for SliceMutAccessor<'a, T> {
+    type Item = T;
+
+    fn into_slice_mut_accessor(self) -> (SliceMutAccessor<'a, T>, int, usize) {
+        let (accessor, offset, len) = self.into_linear_accessor();
+        (accessor, offset, len)
+    }
+}
+
+/// Exclusive tensor produced by [`make_tensor_mut`].
+pub type SliceMutTensor<'a, T, L> = Tensor<SliceMutAccessor<'a, T>, L>;
+
+/// Binds exclusive mutable `storage` to `layout` as a [`SliceMutAccessor`] tensor.
+///
+/// `storage` may be `&mut [T]`, `&mut [T; N]`, or a [`SliceMutAccessor`] that already
+/// carries an origin offset. Performs the same reachable-offset capacity check as
+/// [`make_tensor`]. Unlike `make_tensor(&mut [T], ...)`, this constructor does **not**
+/// wrap the slice in [`CellAccessor`].
+pub fn make_tensor_mut<'a, B, L>(
+    storage: B,
+    layout: L,
+) -> SliceMutTensor<'a, B::Item, Layout<L::Shape, L::Stride>>
+where
+    B: IntoSliceMutAccessor<'a>,
+    L: IntoTensorLayout,
+    L::Shape: LinearBounds<L::Stride>,
+{
+    let layout = layout.into_tensor_layout();
+    let (accessor, base_offset, total_len) = storage.into_slice_mut_accessor();
+    if let Some((min_off, max_off)) = layout.linear_bounds() {
+        let lo = add(base_offset, min_off);
+        let hi = add(base_offset, max_off);
+        assert!(
+            lo >= 0 && (hi as usize) < total_len,
             "layout codomain exceeds backing storage bounds",
         );
     }

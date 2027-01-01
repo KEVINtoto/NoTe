@@ -8,12 +8,15 @@
 //!
 //! # Main Interfaces
 //!
-//! - **Core traits**: [`AccessorBase`], [`LinearOffset`], [`AccessorOffset`], [`Accessor`],
-//!   [`MutableAccessor`], and [`IntoLinearAccessor`].
+//! - **Core traits**: [`AccessorBase`], [`LinearOffset`], [`AccessorOffset`], [`AccessorOffsetMut`],
+//!   [`AccessorOffsetInto`], [`Accessor`], [`MutableAccessor`], and [`IntoLinearAccessor`].
 //! - **Memory-backed accessors**:
 //!   - [`SliceAccessor`]: Read-only borrowed slice `&[T]` with flattened signed offset (`Copy`, `const`).
 //!   - [`CellAccessor`]: Safe, `#![no_std]`, `Copy` read/write view over `&[Cell<T>]` (created from
 //!     `&mut [T]` via [`CellAccessor::from_slice_mut`]), supporting simultaneous mutable sub-views.
+//!   - [`SliceMutAccessor`]: Opt-in exclusive read/write view over `&mut [T]` (non-`Copy`). Reborrows
+//!     and exclusive subviews preserve the effective offset; [`make_tensor`](super::make_tensor)
+//!     continues to wrap `&mut [T]` as [`CellAccessor`].
 //!   - [`ArrayEngine`]: Owned 16-byte-aligned stack array `[T; N]` with bounds-checked element
 //!     access and zero-`unsafe` [`SliceAccessor`] / [`CellAccessor`] view borrowing.
 //!   - [`Ptr`]: Bounds-checked raw pointer `*mut T` into externally owned storage (`Copy`, `unsafe`
@@ -99,7 +102,10 @@ use super::{Tensor, TensorIndex};
 /// Implemented by all built-in accessors and open to custom user-defined accessors.
 /// Required by [`Tensor::new`](super::Tensor::new) so non-accessor values are rejected
 /// at construction time.
-pub const trait AccessorBase: Copy {}
+///
+/// Accessors are not required to be [`Copy`]. Built-in shared views remain `Copy`; exclusive
+/// views such as [`SliceMutAccessor`] reborrow instead of duplicating the backing handle.
+pub const trait AccessorBase {}
 
 /// Extracts a signed linear element offset ([`int`]) from a layout codomain value.
 ///
@@ -190,12 +196,42 @@ const fn resolve_linear_index64<Off: [const] LinearOffset64>(
 }
 
 /// Offsetting an accessor by a layout codomain value `Off` to produce a shifted accessor.
+///
+/// Shared `Copy` accessors implement this through `&self`. Exclusive accessors instead
+/// implement [`AccessorOffsetMut`] and [`AccessorOffsetInto`].
 pub const trait AccessorOffset<Off>: AccessorBase {
     /// Shifted accessor type.
     type Output: AccessorBase;
 
     /// Returns a new accessor shifted by `offset`.
     fn offset(&self, offset: Off) -> Self::Output;
+}
+
+/// Offsetting an exclusive accessor by borrowing it mutably.
+///
+/// The returned accessor reborrows the parent, so the parent stays borrowed for the
+/// lifetime of the child view. Exclusive tensor slicing shifts by a flattened [`int`]
+/// offset, including a zero offset for empty subviews.
+pub trait AccessorOffsetMut<Off>: AccessorBase {
+    /// Shifted accessor type, borrowing `self` for `'short`.
+    type Output<'short>: AccessorBase
+    where
+        Self: 'short;
+
+    /// Returns a reborrowed accessor shifted by `offset`.
+    fn offset_mut<'short>(&'short mut self, offset: Off) -> Self::Output<'short>;
+}
+
+/// Offsetting an exclusive accessor by consuming it.
+///
+/// Exclusive tensor slicing shifts by a flattened [`int`] offset, including a zero offset
+/// for empty subviews.
+pub trait AccessorOffsetInto<Off>: AccessorBase {
+    /// Shifted accessor type.
+    type Output: AccessorBase;
+
+    /// Consumes `self` and returns an accessor shifted by `offset`.
+    fn offset_into(self, offset: Off) -> Self::Output;
 }
 
 /// Read-only random-access handle mapping a codomain offset `Off` to a value.
@@ -261,7 +297,7 @@ const impl<A: AccessorBase, V: F2Scalar> AccessorBase for F2OffsetAccessor<A, F2
 
 const impl<A, V, Off, V2> AccessorOffset<Off> for F2OffsetAccessor<A, F2<V>>
 where
-    A: AccessorBase,
+    A: AccessorBase + Copy,
     V: [const] F2Scalar,
     V2: [const] F2Scalar,
     F2<V>: [const] Accumulate<Off, Output = F2<V2>>,
@@ -306,7 +342,7 @@ where
 
 const impl<A, V, Off, V2> Add<Off> for F2OffsetAccessor<A, F2<V>>
 where
-    A: AccessorBase,
+    A: AccessorBase + Copy,
     V: [const] F2Scalar,
     V2: [const] F2Scalar,
     F2<V>: [const] Accumulate<Off, Output = F2<V2>>,
@@ -370,6 +406,12 @@ impl<'a, T> SliceAccessor<'a, T> {
     #[inline(always)]
     pub const fn new(base: &'a [T]) -> Self {
         Self { base, offset: 0 }
+    }
+
+    /// Wraps `base` at the given signed `offset`.
+    #[inline(always)]
+    pub(crate) const fn with_offset(base: &'a [T], offset: int) -> Self {
+        Self { base, offset }
     }
 
     /// Returns the underlying base slice.
@@ -705,6 +747,324 @@ impl<T> Display for CellAccessor<'_, T> {
 }
 
 // ------------------------------------------------------------------
+// SliceMutAccessor<'a, T>
+// ------------------------------------------------------------------
+
+/// Exclusive read/write accessor backed by `&'a mut [T]` with a flattened signed base offset.
+///
+/// Unlike [`CellAccessor`], this type is not [`Copy`] or [`Clone`]: each value uniquely owns
+/// its mutable borrow. Shared views are obtained with [`reborrow`](Self::reborrow); exclusive
+/// subviews are obtained with [`reborrow_mut`](Self::reborrow_mut), [`offset_mut`](Self::offset_mut),
+/// or by consuming the accessor through [`offset_into`](Self::offset_into).
+///
+/// [`make_tensor`](super::make_tensor) continues to wrap `&mut [T]` as [`CellAccessor`]. Construct
+/// this accessor explicitly, or use [`make_tensor_mut`](super::make_tensor_mut) /
+/// [`Tensor::from_slice_mut_exclusive`](super::Tensor::from_slice_mut_exclusive).
+///
+/// `Send` and `Sync` follow `&mut [T]`: `SliceMutAccessor<'_, f32>` is `Send + Sync`.
+/// Reborrowing and exclusive offsetting are not `const` on the current toolchain.
+///
+/// Writing through a shared borrow fails at compile time:
+///
+/// ```compile_fail,E0596
+/// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
+/// # #![allow(incomplete_features)]
+/// use noodte::tensor::{MutableAccessor, SliceMutAccessor};
+///
+/// let mut buf = [0.0f32; 2];
+/// let acc = SliceMutAccessor::new(&mut buf);
+/// acc.store(0i32, 1.0);
+/// ```
+///
+/// Overlapping exclusive reborrows fail at compile time:
+///
+/// ```compile_fail,E0499
+/// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
+/// # #![allow(incomplete_features)]
+/// use noodte::tensor::SliceMutAccessor;
+///
+/// let mut buf = [0.0f32; 2];
+/// let mut acc = SliceMutAccessor::new(&mut buf);
+/// let mut left = acc.reborrow_mut();
+/// let mut right = acc.reborrow_mut();
+/// let _ = (left.offset_index(), right.offset_index());
+/// ```
+pub struct SliceMutAccessor<'a, T> {
+    base: &'a mut [T],
+    offset: int,
+}
+
+const impl<T> AccessorBase for SliceMutAccessor<'_, T> {}
+
+impl<'a, T> SliceMutAccessor<'a, T> {
+    /// Wraps `base` at offset `0`.
+    #[inline(always)]
+    pub const fn new(base: &'a mut [T]) -> Self {
+        Self { base, offset: 0 }
+    }
+
+    /// Returns the underlying base slice.
+    #[inline(always)]
+    pub const fn base(&self) -> &[T] {
+        self.base
+    }
+
+    /// Returns the accumulated signed element offset from `base`.
+    #[inline(always)]
+    pub const fn offset_index(&self) -> int {
+        self.offset
+    }
+
+    /// Returns the effective raw element pointer at the current offset.
+    #[inline(always)]
+    pub fn as_ptr(&self) -> *const T {
+        self.base.as_ptr().wrapping_offset(self.offset as isize)
+    }
+
+    /// Returns the effective byte address of element `0` in this accessor.
+    #[inline(always)]
+    pub fn address(&self) -> usize {
+        self.as_ptr() as usize
+    }
+
+    /// Reborrows this accessor as a read-only [`SliceAccessor`] with the same offset.
+    #[inline(always)]
+    pub fn reborrow(&self) -> SliceAccessor<'_, T> {
+        SliceAccessor::with_offset(self.base, self.offset)
+    }
+
+    /// Reborrows this accessor as an exclusive view with a shorter lifetime and the same offset.
+    #[inline(always)]
+    pub fn reborrow_mut(&mut self) -> SliceMutAccessor<'_, T> {
+        SliceMutAccessor {
+            base: &mut *self.base,
+            offset: self.offset,
+        }
+    }
+
+    /// Reborrows this accessor shifted by `delta`, preserving exclusive access.
+    ///
+    /// Accepts integer offsets and the zero offsets [`Nil`] and [`BasisCombination<Nil>`].
+    #[inline(always)]
+    pub fn offset_mut<'short, Off>(
+        &'short mut self,
+        delta: Off,
+    ) -> <Self as AccessorOffsetMut<Off>>::Output<'short>
+    where
+        Self: AccessorOffsetMut<Off>,
+    {
+        AccessorOffsetMut::offset_mut(self, delta)
+    }
+
+    /// Consumes this accessor and returns one shifted by `delta`.
+    ///
+    /// Accepts integer offsets and the zero offsets [`Nil`] and [`BasisCombination<Nil>`].
+    #[inline(always)]
+    pub fn offset_into<Off>(self, delta: Off) -> <Self as AccessorOffsetInto<Off>>::Output
+    where
+        Self: AccessorOffsetInto<Off>,
+    {
+        AccessorOffsetInto::offset_into(self, delta)
+    }
+
+    /// Integer exclusive offset used by [`AccessorOffsetMut`].
+    #[inline(always)]
+    fn offset_mut_integer<I: Integer>(&mut self, delta: I) -> SliceMutAccessor<'_, T> {
+        SliceMutAccessor {
+            base: &mut *self.base,
+            offset: add(self.offset, delta.value()),
+        }
+    }
+
+    /// Integer consuming offset used by [`AccessorOffsetInto`].
+    #[inline(always)]
+    fn offset_into_integer<I: Integer>(self, delta: I) -> Self {
+        Self {
+            base: self.base,
+            offset: add(self.offset, delta.value()),
+        }
+    }
+
+    /// Borrows the element at `delta` with bounds checking.
+    #[inline(always)]
+    pub fn get_ref<Off: LinearOffset>(&self, delta: Off) -> &T {
+        let idx = resolve_linear_index(self.offset, delta, self.base.len());
+        &self.base[idx]
+    }
+
+    /// Mutably borrows the element at `delta` with bounds checking.
+    #[inline(always)]
+    pub fn get_mut<Off: LinearOffset>(&mut self, delta: Off) -> &mut T {
+        let idx = resolve_linear_index(self.offset, delta, self.base.len());
+        &mut self.base[idx]
+    }
+
+    /// Borrows `len` contiguous elements starting at the effective offset.
+    ///
+    /// Panics if `len` is negative, the effective offset is negative, or the range exceeds
+    /// the backing slice. An empty range may start at `base.len()`.
+    #[inline(always)]
+    #[track_caller]
+    pub fn contiguous_range_mut(&mut self, len: int) -> &mut [T] {
+        let (start, end) = checked_contiguous_range(self.offset, len, self.base.len());
+        &mut self.base[start..end]
+    }
+
+    /// Borrows `len` contiguous elements starting at the effective offset.
+    #[inline(always)]
+    #[track_caller]
+    pub fn contiguous_range(&self, len: int) -> &[T] {
+        let (start, end) = checked_contiguous_range(self.offset, len, self.base.len());
+        &self.base[start..end]
+    }
+}
+
+/// Validates a contiguous `[offset, offset + len)` range against `base_len`.
+#[inline(always)]
+#[track_caller]
+const fn checked_contiguous_range(offset: int, len: int, base_len: usize) -> (usize, usize) {
+    assert!(len >= 0, "contiguous range length is negative");
+    assert!(offset >= 0, "accessor index is negative");
+    let start = offset as usize;
+    let count = len as usize;
+    if count == 0 {
+        assert!(start <= base_len, "accessor index out of bounds");
+        (start, start)
+    } else {
+        let end = start.checked_add(count).expect("contiguous range overflow");
+        assert!(end <= base_len, "accessor index out of bounds");
+        (start, end)
+    }
+}
+
+impl<'a, T, I: Integer> AccessorOffsetMut<I> for SliceMutAccessor<'a, T> {
+    type Output<'short>
+        = SliceMutAccessor<'short, T>
+    where
+        Self: 'short;
+
+    #[inline(always)]
+    fn offset_mut<'short>(&'short mut self, delta: I) -> Self::Output<'short> {
+        self.offset_mut_integer(delta)
+    }
+}
+
+impl<'a, T> AccessorOffsetMut<Nil> for SliceMutAccessor<'a, T> {
+    type Output<'short>
+        = SliceMutAccessor<'short, T>
+    where
+        Self: 'short;
+
+    fn offset_mut<'short>(&'short mut self, _: Nil) -> Self::Output<'short> {
+        self.reborrow_mut()
+    }
+}
+
+impl<'a, T> AccessorOffsetMut<BasisCombination<Nil>> for SliceMutAccessor<'a, T> {
+    type Output<'short>
+        = SliceMutAccessor<'short, T>
+    where
+        Self: 'short;
+
+    fn offset_mut<'short>(&'short mut self, _: BasisCombination<Nil>) -> Self::Output<'short> {
+        self.reborrow_mut()
+    }
+}
+
+impl<'a, T, I: Integer> AccessorOffsetInto<I> for SliceMutAccessor<'a, T> {
+    type Output = Self;
+
+    #[inline(always)]
+    fn offset_into(self, delta: I) -> Self::Output {
+        self.offset_into_integer(delta)
+    }
+}
+
+impl<'a, T> AccessorOffsetInto<Nil> for SliceMutAccessor<'a, T> {
+    type Output = Self;
+
+    fn offset_into(self, _: Nil) -> Self::Output {
+        self
+    }
+}
+
+impl<'a, T> AccessorOffsetInto<BasisCombination<Nil>> for SliceMutAccessor<'a, T> {
+    type Output = Self;
+
+    fn offset_into(self, _: BasisCombination<Nil>) -> Self::Output {
+        self
+    }
+}
+
+impl<'a, T: Copy, Off> Accessor<Off> for SliceMutAccessor<'a, T>
+where
+    Off: LinearOffset,
+{
+    type Item = T;
+
+    fn load(&self, delta: Off) -> T {
+        let idx = resolve_linear_index(self.offset, delta, self.base.len());
+        self.base[idx]
+    }
+}
+
+impl<'a, T: Copy, Off> MutableAccessor<Off> for SliceMutAccessor<'a, T>
+where
+    Off: LinearOffset,
+{
+    fn store(&mut self, delta: Off, value: T) {
+        let idx = resolve_linear_index(self.offset, delta, self.base.len());
+        self.base[idx] = value;
+    }
+}
+
+impl<'a, T, Off> Add<Off> for SliceMutAccessor<'a, T>
+where
+    Self: AccessorOffsetInto<Off>,
+{
+    type Output = <Self as AccessorOffsetInto<Off>>::Output;
+
+    fn add(self, rhs: Off) -> Self::Output {
+        AccessorOffsetInto::offset_into(self, rhs)
+    }
+}
+
+const impl<'a, T> IntoLinearAccessor for SliceMutAccessor<'a, T> {
+    type Accessor = Self;
+
+    fn into_linear_accessor(self) -> (Self::Accessor, int, usize) {
+        let offset = self.offset;
+        let len = self.base.len();
+        (self, offset, len)
+    }
+}
+
+impl<T> PartialEq for SliceMutAccessor<'_, T> {
+    fn eq(&self, other: &Self) -> bool {
+        core::ptr::eq(self.as_ptr(), other.as_ptr())
+    }
+}
+
+impl<T> Eq for SliceMutAccessor<'_, T> {}
+
+impl<T> Debug for SliceMutAccessor<'_, T> {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "SliceMutAccessor({:#018x}, {})",
+            self.address(),
+            type_name::<T>()
+        )
+    }
+}
+
+impl<T> Display for SliceMutAccessor<'_, T> {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        Debug::fmt(self, f)
+    }
+}
+
+// ------------------------------------------------------------------
 // Ptr<T>
 // ------------------------------------------------------------------
 
@@ -1033,7 +1393,7 @@ where
 
 const impl<A, F, Off> Add<Off> for TransformAccessor<A, F>
 where
-    A: [const] AccessorOffset<Off>,
+    A: [const] AccessorOffset<Off> + Copy,
     F: Copy,
 {
     type Output = TransformAccessor<A::Output, F>;
@@ -1220,6 +1580,9 @@ where
 
 const impl<T, Fill, Origin, Off> Add<Off> for OutOfBoundsAccessor<T, Fill, Origin>
 where
+    T: Copy,
+    Fill: Copy,
+    Origin: Copy,
     Self: [const] AccessorOffset<Off>,
 {
     type Output = <Self as AccessorOffset<Off>>::Output;
