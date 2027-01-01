@@ -253,6 +253,10 @@ const impl<const N: int> StaticValue for Int<N> {
     const VALUE: Self = Int;
 }
 
+const impl<const N: i64> StaticValue for crate::integer::Int64<N> {
+    const VALUE: Self = crate::integer::Int64;
+}
+
 const impl<const N: int> StaticValue for F2<Int<N>>
 where
     True: ValidF2Value<{ IS_NON_NEG::<N> }>,

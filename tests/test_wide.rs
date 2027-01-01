@@ -9,12 +9,15 @@
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use noodte::integer::{Int, add64, int, int64, mul, mul64};
+use noodte::basis::BasisCombination;
+use noodte::integer::{Int, Int64, Integer, add64, int, int64, mul, mul64};
 use noodte::layout::Layout;
 use noodte::shape::size64;
-use noodte::stride::{inner_product64, linear_bounds64};
-use noodte::tensor::{CapacityAccessor, SliceAccessor64, make_tensor, make_tensor64};
-use noodte::{int_tuple, tuple};
+use noodte::stride::{inner_product64, linear_bounds64, prefix_product, prefix_product64};
+use noodte::tensor::{
+    CapacityAccessor, SliceAccessor64, domain_offset64, make_tensor, make_tensor64,
+};
+use noodte::{int_tuple, static_value, tuple};
 
 const TABLE_ROWS: int = 160_003_584;
 const TABLE_COLS: int = 128;
@@ -173,4 +176,70 @@ fn default_make_tensor_keeps_32bit_tile_path() {
     assert_eq!(tensor.try_get(tuple![1i32, 3i32]), Some(7));
     let _ = SliceAccessor64::<i32>::new(&data);
     assert_eq!(add64(1, 2), 3);
+}
+
+fn generic_integer_int_tuple<I: Integer>(x: I) {
+    let _ = int_tuple![x, 1i32];
+}
+
+#[test]
+fn shape_input_uses_64bit_prefix_product() {
+    let shape = int_tuple![65536i32, 65536i32, 2i32];
+    assert!(catch_unwind(|| prefix_product(shape)).is_err());
+    assert_eq!(
+        prefix_product64(shape),
+        tuple![1i64, 65536i64, 4_294_967_296i64]
+    );
+
+    let from_shape = make_tensor64(CapacityAccessor::new(1usize << 33), shape);
+    let explicit = make_tensor64(
+        CapacityAccessor::new(1usize << 33),
+        Layout::new(shape, tuple![1i64, 65536i64, 4_294_967_296i64]),
+    );
+    assert_eq!(from_shape.size64(), 1i64 << 33);
+    assert_eq!(from_shape.layout.stride, explicit.layout.stride);
+    assert_eq!(
+        from_shape.layout.linear_bounds64(),
+        explicit.layout.linear_bounds64()
+    );
+}
+
+#[test]
+fn generic_integer_callers_still_build_int_tuples() {
+    generic_integer_int_tuple(4i32);
+    generic_integer_int_tuple(Int::<4>);
+    let wide = int_tuple![Int64::<3>, 1i64];
+    assert_eq!(wide.0, Int64::<3>);
+    assert_eq!(static_value::<Int64<7>>(), Int64::<7>);
+}
+
+#[test]
+fn zero_stride_does_not_clear_prior_wide_offset() {
+    let data = [10i32, 11, 12, 13, 14, 15, 16, 17];
+    let layout = Layout::new(
+        int_tuple![4i32, 2i32],
+        tuple![1i32, BasisCombination::zero()],
+    );
+    assert_eq!(layout.call64(tuple![2i32, 1i32]), 2);
+
+    let tensor = make_tensor64(&data, layout);
+    assert_eq!(tensor.try_get64(tuple![2i32, 1i32]), Some(12));
+    let slice = tensor.slice_in_bounds64(tuple![2i32, ..]);
+    assert_eq!(slice.accessor.offset_index(), 2);
+    assert_eq!(slice.try_get64(tuple![1i32]), Some(12));
+
+    let scalar = Layout::new(4i32, BasisCombination::zero());
+    assert_eq!(scalar.call64(2i32), 0);
+    let scalar_tensor = make_tensor64(&data, scalar);
+    assert_eq!(scalar_tensor.try_get64(2i32), Some(10));
+}
+
+#[test]
+fn domain_offset64_accepts_complete_coordinates() {
+    let data: Vec<i32> = (0..12).collect();
+    let tensor = make_tensor64(data.as_slice(), int_tuple![3i32, 4i32]);
+    let shifted = tensor.domain_offset64(tuple![1i32, 1i32]);
+    assert_eq!(shifted.accessor.offset_index(), 4);
+    let shifted_fn = domain_offset64(tensor, tuple![1i32, 1i32]);
+    assert_eq!(shifted_fn.accessor.offset_index(), 4);
 }

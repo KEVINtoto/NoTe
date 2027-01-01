@@ -467,10 +467,9 @@ const impl<H: [const] Leaf, T: [const] FlatTuple> FlatTuple for Til<H, T> {}
 pub const trait IntTuple: [const] Tuple {}
 const impl IntTuple for Nil {}
 const impl<T: [const] IntTuple> IntTuple for Til<Nil, T> {}
-const impl<I: [const] crate::integer::WideInteger + [const] Item, T: [const] IntTuple> IntTuple
-    for Til<I, T>
-{
-}
+const impl<I: [const] Integer, T: [const] IntTuple> IntTuple for Til<I, T> {}
+const impl<T: [const] IntTuple> IntTuple for Til<crate::integer::int64, T> {}
+const impl<const N: i64, T: [const] IntTuple> IntTuple for Til<crate::integer::Int64<N>, T> {}
 const impl<HH: [const] Item, HT: [const] Tuple, T: [const] IntTuple> IntTuple
     for Til<Til<HH, HT>, T>
 where

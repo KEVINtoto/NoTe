@@ -96,8 +96,6 @@ pub type int = i32;
 #[allow(non_camel_case_types)]
 pub type uint = u32;
 
-pub use wide::{Int64, int64};
-
 /// A signed integer whose value is known at compile time.
 ///
 /// `Int<N>` is a zero-sized type (ZST) encoding its constant [`int`] value in the type system.

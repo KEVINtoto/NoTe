@@ -602,16 +602,30 @@ impl<A, S, D> Tensor<A, Layout<S, D>> {
     }
 
     /// 64-bit counterpart of [`Tensor::domain_offset`].
+    ///
+    /// Requires a complete coordinate `coord` (coordinates containing `..` fail at compile time).
+    ///
+    /// ```compile_fail,E0271
+    /// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
+    /// # #![allow(incomplete_features)]
+    /// use noodte::tensor::{domain_offset64, make_tensor64};
+    /// use noodte::{int_tuple, tuple};
+    ///
+    /// let data = [0i32; 12];
+    /// let t = make_tensor64(&data, int_tuple![3i32, 4i32]);
+    /// let _ = t.domain_offset64(tuple![1i32, ..]);
+    /// ```
     pub const fn domain_offset64<C>(self, coord: C) -> Tensor<A::Output, Layout<S, D>>
     where
+        A: Copy,
         S: [const] Shape,
         D: [const] Stride<S>,
-        C: Copy + [const] crate::shape::IndexToCoord<S> + [const] SliceBy<S> + [const] SliceBy<D>,
+        C: Copy
+            + [const] crate::shape::IndexToCoord<S>
+            + [const] SliceBy<S, Output = Nil>
+            + [const] SliceBy<D, Output = Nil>,
         <C as crate::shape::IndexToCoord<S>>::Output: [const] crate::stride::InnerProduct64<D>,
-        <C as SliceBy<S>>::Output: [const] Shape,
-        <C as SliceBy<D>>::Output: Stride<<C as SliceBy<S>>::Output>,
         A: [const] AccessorOffset<int64>,
-        <C as SliceBy<S>>::Output: [const] crate::tuple::Item,
     {
         domain_offset64(self, coord)
     }
@@ -816,14 +830,31 @@ where
 
 /// 64-bit origin shift. The layout is unchanged; the accessor is advanced by the
 /// checked 64-bit offset of `coord`.
+///
+/// Requires a complete coordinate `coord` (coordinates containing `..` fail at compile time).
+///
+/// ```compile_fail,E0271
+/// # #![feature(min_generic_const_args, generic_const_args, macroless_generic_const_args, generic_const_items, const_trait_impl)]
+/// # #![allow(incomplete_features)]
+/// use noodte::tensor::{domain_offset64, make_tensor64};
+/// use noodte::{int_tuple, tuple};
+///
+/// let data = [0i32; 12];
+/// let t = make_tensor64(&data, int_tuple![3i32, 4i32]);
+/// let _ = domain_offset64(t, tuple![1i32, ..]);
+/// ```
 pub const fn domain_offset64<A, S, D, C>(
     tensor: Tensor<A, Layout<S, D>>,
     coord: C,
 ) -> Tensor<A::Output, Layout<S, D>>
 where
+    A: Copy,
     S: [const] Shape,
     D: [const] Stride<S>,
-    C: Copy + [const] crate::shape::IndexToCoord<S>,
+    C: Copy
+        + [const] crate::shape::IndexToCoord<S>
+        + [const] SliceBy<S, Output = Nil>
+        + [const] SliceBy<D, Output = Nil>,
     <C as crate::shape::IndexToCoord<S>>::Output: [const] crate::stride::InnerProduct64<D>,
     A: [const] AccessorOffset<int64>,
 {

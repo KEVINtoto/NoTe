@@ -63,8 +63,9 @@ use crate::shape::{Crd2Crd, IndexToCoord, Shape, ShapeSize64, crd2crd};
 use crate::slice::Slice;
 use crate::stride::{
     Coshape, Idx2CrdWithStride, InnerProduct, InnerProduct64, LinearBounds, LinearBounds64,
-    PrefixProduct, Stride, SuffixProduct, idx2crd_with_stride, inner_product, inner_product64,
-    prefix_product, prefix_product_with, same_path, suffix_product, suffix_product_with,
+    PrefixProduct, PrefixProduct64, Stride, SuffixProduct, idx2crd_with_stride, inner_product,
+    inner_product64, prefix_product, prefix_product_with, prefix_product64, same_path,
+    suffix_product, suffix_product_with,
 };
 use crate::tuple::{
     Append, DiceBy, Flatten, Get, GetOutput, Group, Item, LeafProfile, Nil, RepeatModes, Select,
@@ -260,6 +261,14 @@ const impl IsLayout for int {
 }
 
 const impl<const N: int> IsLayout for Int<N> {
+    const IS_LAYOUT: bool = false;
+}
+
+const impl IsLayout for int64 {
+    const IS_LAYOUT: bool = false;
+}
+
+const impl<const N: i64> IsLayout for crate::integer::Int64<N> {
     const IS_LAYOUT: bool = false;
 }
 
@@ -693,6 +702,21 @@ where
         S: [const] PrefixProduct,
     {
         let stride = prefix_product(shape);
+        Self::new(shape, stride)
+    }
+}
+
+impl<S: Shape> Layout<S, <S as PrefixProduct64>::Stride>
+where
+    S: PrefixProduct64,
+    <S as PrefixProduct64>::Stride: Stride<S>,
+{
+    /// Compact column-major layout whose strides are computed in checked [`int64`].
+    pub const fn from_shape64(shape: S) -> Self
+    where
+        S: [const] PrefixProduct64,
+    {
+        let stride = prefix_product64(shape);
         Self::new(shape, stride)
     }
 }
