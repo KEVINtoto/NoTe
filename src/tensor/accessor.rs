@@ -790,18 +790,43 @@ impl<'a, T> SliceMutAccessor<'a, T> {
         }
     }
 
-    /// Reborrows this accessor shifted by integer `delta`, preserving exclusive access.
+    /// Reborrows this accessor shifted by `delta`, preserving exclusive access.
+    ///
+    /// Accepts integer offsets and the zero offsets [`Nil`] and [`BasisCombination<Nil>`].
     #[inline(always)]
-    pub fn offset_mut<I: Integer>(&mut self, delta: I) -> SliceMutAccessor<'_, T> {
+    pub fn offset_mut<'short, Off>(
+        &'short mut self,
+        delta: Off,
+    ) -> <Self as AccessorOffsetMut<Off>>::Output<'short>
+    where
+        Self: AccessorOffsetMut<Off>,
+    {
+        AccessorOffsetMut::offset_mut(self, delta)
+    }
+
+    /// Consumes this accessor and returns one shifted by `delta`.
+    ///
+    /// Accepts integer offsets and the zero offsets [`Nil`] and [`BasisCombination<Nil>`].
+    #[inline(always)]
+    pub fn offset_into<Off>(self, delta: Off) -> <Self as AccessorOffsetInto<Off>>::Output
+    where
+        Self: AccessorOffsetInto<Off>,
+    {
+        AccessorOffsetInto::offset_into(self, delta)
+    }
+
+    /// Integer exclusive offset used by [`AccessorOffsetMut`].
+    #[inline(always)]
+    fn offset_mut_integer<I: Integer>(&mut self, delta: I) -> SliceMutAccessor<'_, T> {
         SliceMutAccessor {
             base: &mut *self.base,
             offset: add(self.offset, delta.value()),
         }
     }
 
-    /// Consumes this accessor and returns one shifted by integer `delta`.
+    /// Integer consuming offset used by [`AccessorOffsetInto`].
     #[inline(always)]
-    pub fn offset_into<I: Integer>(self, delta: I) -> Self {
+    fn offset_into_integer<I: Integer>(self, delta: I) -> Self {
         Self {
             base: self.base,
             offset: add(self.offset, delta.value()),
@@ -868,7 +893,7 @@ impl<'a, T, I: Integer> AccessorOffsetMut<I> for SliceMutAccessor<'a, T> {
 
     #[inline(always)]
     fn offset_mut<'short>(&'short mut self, delta: I) -> Self::Output<'short> {
-        SliceMutAccessor::offset_mut(self, delta)
+        self.offset_mut_integer(delta)
     }
 }
 
@@ -899,10 +924,7 @@ impl<'a, T, I: Integer> AccessorOffsetInto<I> for SliceMutAccessor<'a, T> {
 
     #[inline(always)]
     fn offset_into(self, delta: I) -> Self::Output {
-        Self {
-            base: self.base,
-            offset: add(self.offset, delta.value()),
-        }
+        self.offset_into_integer(delta)
     }
 }
 

@@ -780,22 +780,64 @@ where
     Tensor::new(accessor, layout)
 }
 
+/// Exclusive mutable storage that can be bound by [`make_tensor_mut`].
+///
+/// Implemented for `&mut [T]`, `&mut [T; N]`, and an already constructed
+/// [`SliceMutAccessor`], including accessors that already carry a nonzero offset.
+pub trait IntoSliceMutAccessor<'a> {
+    /// Element type of the exclusive view.
+    type Item;
+
+    /// Converts `self` into an exclusive accessor, its signed origin, and backing length.
+    fn into_slice_mut_accessor(self) -> (SliceMutAccessor<'a, Self::Item>, int, usize);
+}
+
+impl<'a, T> IntoSliceMutAccessor<'a> for &'a mut [T] {
+    type Item = T;
+
+    fn into_slice_mut_accessor(self) -> (SliceMutAccessor<'a, T>, int, usize) {
+        let len = self.len();
+        (SliceMutAccessor::new(self), 0, len)
+    }
+}
+
+impl<'a, T, const N: usize> IntoSliceMutAccessor<'a> for &'a mut [T; N] {
+    type Item = T;
+
+    fn into_slice_mut_accessor(self) -> (SliceMutAccessor<'a, T>, int, usize) {
+        (SliceMutAccessor::new(self.as_mut_slice()), 0, N)
+    }
+}
+
+impl<'a, T> IntoSliceMutAccessor<'a> for SliceMutAccessor<'a, T> {
+    type Item = T;
+
+    fn into_slice_mut_accessor(self) -> (SliceMutAccessor<'a, T>, int, usize) {
+        let (accessor, offset, len) = self.into_linear_accessor();
+        (accessor, offset, len)
+    }
+}
+
+/// Exclusive tensor produced by [`make_tensor_mut`].
+pub type SliceMutTensor<'a, T, L> = Tensor<SliceMutAccessor<'a, T>, L>;
+
 /// Binds exclusive mutable `storage` to `layout` as a [`SliceMutAccessor`] tensor.
 ///
-/// Performs the same reachable-offset capacity check as [`make_tensor`]. Unlike
-/// `make_tensor(&mut [T], ...)`, this constructor does **not** wrap the slice in
-/// [`CellAccessor`].
-pub fn make_tensor_mut<'a, T, L>(
-    storage: &'a mut [T],
+/// `storage` may be `&mut [T]`, `&mut [T; N]`, or a [`SliceMutAccessor`] that already
+/// carries an origin offset. Performs the same reachable-offset capacity check as
+/// [`make_tensor`]. Unlike `make_tensor(&mut [T], ...)`, this constructor does **not**
+/// wrap the slice in [`CellAccessor`].
+pub fn make_tensor_mut<'a, B, L>(
+    storage: B,
     layout: L,
-) -> Tensor<SliceMutAccessor<'a, T>, Layout<L::Shape, L::Stride>>
+) -> SliceMutTensor<'a, B::Item, Layout<L::Shape, L::Stride>>
 where
+    B: IntoSliceMutAccessor<'a>,
     L: IntoTensorLayout,
     L::Shape: LinearBounds<L::Stride>,
 {
     let layout = layout.into_tensor_layout();
-    let accessor = SliceMutAccessor::new(storage);
-    let (accessor, base_offset, total_len) = accessor.into_linear_accessor();
+    let (accessor, base_offset, total_len) = storage.into_slice_mut_accessor();
     if let Some((min_off, max_off)) = layout.linear_bounds() {
         let lo = add(base_offset, min_off);
         let hi = add(base_offset, max_off);

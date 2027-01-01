@@ -70,7 +70,7 @@ use crate::algebra::logical_divide::{
     ZippedDivide, ZippedDivideAt,
 };
 use crate::integer::{Integer, add, int, mul};
-use crate::layout::{GetFlatCoord, Layout, OffsetAndSlice};
+use crate::layout::{GetFlatCoord, Layout, OffsetAndSlice, OffsetAndSliceOutput};
 use crate::shape::{InBounds, IntegerCoordinate, Shape, ShapeScalar};
 use crate::stride::{IntegerOffset, LinearBounds, Stride};
 use crate::tuple::{
@@ -267,7 +267,15 @@ impl<A, S, D, C> TensorIndexMut<C> for Tensor<A, Layout<S, D>>
 where
     S: Shape,
     D: Stride<S>,
-    Layout<S, D>: OffsetAndSlice<C>,
+    C: SliceBy<S> + SliceBy<D>,
+    <C as SliceBy<S>>::Output: Shape,
+    <C as SliceBy<D>>::Output: Stride<<C as SliceBy<S>>::Output>,
+    Layout<S, D>: OffsetAndSlice<
+            C,
+            SlicedShape = <C as SliceBy<S>>::Output,
+            SlicedStride = <C as SliceBy<D>>::Output,
+        >,
+    <Layout<S, D> as OffsetAndSlice<C>>::Offset: EmptySliceOffset,
     Layout<
         <Layout<S, D> as OffsetAndSlice<C>>::SlicedShape,
         <Layout<S, D> as OffsetAndSlice<C>>::SlicedStride,
@@ -282,7 +290,7 @@ where
         Self: 'short;
 
     fn tensor_at_mut<'short>(&'short mut self, coord: C) -> Self::Output<'short> {
-        let (offset, sliced) = self.layout.offset_and_slice(coord);
+        let (offset, sliced) = exclusive_slice_offset(&self.layout, coord);
         sliced.index_dispatch_mut(&mut self.accessor, offset)
     }
 }
@@ -339,7 +347,15 @@ impl<A, S, D, C> TensorIndexInto<C> for Tensor<A, Layout<S, D>>
 where
     S: Shape,
     D: Stride<S>,
-    Layout<S, D>: OffsetAndSlice<C>,
+    C: SliceBy<S> + SliceBy<D>,
+    <C as SliceBy<S>>::Output: Shape,
+    <C as SliceBy<D>>::Output: Stride<<C as SliceBy<S>>::Output>,
+    Layout<S, D>: OffsetAndSlice<
+            C,
+            SlicedShape = <C as SliceBy<S>>::Output,
+            SlicedStride = <C as SliceBy<D>>::Output,
+        >,
+    <Layout<S, D> as OffsetAndSlice<C>>::Offset: EmptySliceOffset,
     Layout<
         <Layout<S, D> as OffsetAndSlice<C>>::SlicedShape,
         <Layout<S, D> as OffsetAndSlice<C>>::SlicedStride,
@@ -351,8 +367,55 @@ where
     > as TensorIndexIntoDispatch<A, <Layout<S, D> as OffsetAndSlice<C>>::Offset>>::Output;
 
     fn tensor_into_at(self, coord: C) -> Self::Output {
-        let (offset, sliced) = self.layout.offset_and_slice(coord);
+        let (offset, sliced) = exclusive_slice_offset(&self.layout, coord);
         sliced.index_dispatch_into(self.accessor, offset)
+    }
+}
+
+/// Offset used by exclusive slicing. Empty sliced domains keep the parent offset.
+fn exclusive_slice_offset<S, D, C>(
+    layout: &Layout<S, D>,
+    coord: C,
+) -> OffsetAndSliceOutput<Layout<S, D>, C>
+where
+    S: Shape,
+    D: Stride<S>,
+    C: SliceBy<S> + SliceBy<D>,
+    Layout<S, D>: OffsetAndSlice<
+            C,
+            SlicedShape = <C as SliceBy<S>>::Output,
+            SlicedStride = <C as SliceBy<D>>::Output,
+        >,
+    <C as SliceBy<S>>::Output: Shape,
+    <C as SliceBy<D>>::Output: Stride<<C as SliceBy<S>>::Output>,
+    <Layout<S, D> as OffsetAndSlice<C>>::Offset: EmptySliceOffset,
+{
+    let sliced = Layout::new(
+        slice_by(&coord, &layout.shape),
+        slice_by(&coord, &layout.stride),
+    );
+    let offset = if sliced.shape.has_zero() {
+        EmptySliceOffset::empty_slice_offset()
+    } else {
+        layout.offset_and_slice(coord).0
+    };
+    (offset, sliced)
+}
+
+/// Zero layout offset used when an exclusive slice has an empty domain.
+trait EmptySliceOffset {
+    fn empty_slice_offset() -> Self;
+}
+
+impl EmptySliceOffset for int {
+    fn empty_slice_offset() -> Self {
+        0
+    }
+}
+
+impl EmptySliceOffset for crate::integer::Int<0> {
+    fn empty_slice_offset() -> Self {
+        crate::integer::Int::<0>
     }
 }
 
@@ -1338,7 +1401,7 @@ where
     /// The backing storage must still follow the accessor's own contract.
     pub const fn validate_layout(self) -> Self
     where
-        A: AccessorBase + Copy,
+        A: AccessorBase,
         S: [const] LinearBounds<D>,
     {
         let _ = self.layout.linear_bounds();

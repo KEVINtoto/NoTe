@@ -10,12 +10,14 @@
 use std::cell::Cell;
 use std::thread;
 
+use noodte::basis::BasisCombination;
 use noodte::integer::Int;
 use noodte::layout::Layout;
 use noodte::tensor::{
     Accessor, AccessorBase, CellAccessor, MutableAccessor, SliceMutAccessor, Tensor, make_tensor,
     make_tensor_mut,
 };
+use noodte::tuple::Nil;
 use noodte::{int_tuple, tuple};
 
 struct Output<'a>(&'a mut [u16]);
@@ -163,6 +165,88 @@ fn contiguous_slice_mut_accepts_dense_permuted_layout() {
     );
     let mut tensor = Tensor::from_slice_mut_exclusive(&mut buf, layout);
     assert_eq!(tensor.contiguous_slice_mut(), &mut [0.0, 1.0, 2.0, 3.0]);
+}
+
+#[test]
+fn empty_exclusive_subviews_keep_parent_offset() {
+    let mut empty: [f32; 0] = [];
+    let layout = Layout::new(int_tuple![2i32, 0i32], int_tuple![1i32, 1i32]);
+    let mut tensor = make_tensor_mut(&mut empty, layout);
+    {
+        let mut row = tensor.at_mut(tuple![1i32, ..]);
+        assert_eq!(row.accessor.offset_index(), 0);
+        assert!(row.contiguous_slice_mut().is_empty());
+    }
+    let row = tensor.into_at(tuple![1i32, ..]);
+    assert_eq!(row.accessor.offset_index(), 0);
+
+    let mut storage = [1.0f32, 2.0, 3.0];
+    let mut parent = make_tensor_mut(
+        SliceMutAccessor::new(&mut storage).offset_into(2i32),
+        Layout::new(int_tuple![1i32, 0i32], int_tuple![1i32, 1i32]),
+    );
+    {
+        let mut row = parent.at_mut(tuple![0i32, ..]);
+        assert_eq!(row.accessor.offset_index(), 2);
+        assert!(row.contiguous_slice_mut().is_empty());
+    }
+    let row = parent.into_at(tuple![0i32, ..]);
+    assert_eq!(row.accessor.offset_index(), 2);
+}
+
+#[test]
+fn exclusive_tensor_validate_layout_accepts_non_copy_accessor() {
+    let mut buf = [0.0f32; 4];
+    let tensor = make_tensor_mut(&mut buf, 4i32).validate_layout();
+    assert_eq!(tensor.size(), 4);
+}
+
+#[test]
+fn make_tensor_mut_checks_capacity_of_offset_accessor() {
+    let layout = Layout::new(4i32, -1i32);
+    let mut ok = [10.0f32, 20.0, 30.0, 40.0];
+    let tensor = make_tensor_mut(SliceMutAccessor::new(&mut ok).offset_into(3i32), layout);
+    assert_eq!(tensor.at(0i32), 40.0);
+    assert_eq!(tensor.at(3i32), 10.0);
+
+    let mut too_small = [10.0f32, 20.0, 30.0, 40.0];
+    let rejected = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        make_tensor_mut(
+            SliceMutAccessor::new(&mut too_small).offset_into(2i32),
+            layout,
+        );
+    }));
+    assert!(rejected.is_err());
+}
+
+#[test]
+fn exclusive_offset_methods_accept_integer_and_zero_offsets() {
+    let mut buf = [1i32, 2, 3, 4];
+    let mut acc = SliceMutAccessor::new(&mut buf);
+    {
+        let shifted = acc.offset_mut(1i32);
+        assert_eq!(shifted.offset_index(), 1);
+    }
+    {
+        let zero = acc.offset_mut(Nil);
+        assert_eq!(zero.offset_index(), 0);
+    }
+    {
+        let zero = acc.offset_mut(BasisCombination::<Nil>::default());
+        assert_eq!(zero.offset_index(), 0);
+    }
+
+    let into_int = SliceMutAccessor::new(&mut buf).offset_into(2i32);
+    assert_eq!(into_int.offset_index(), 2);
+
+    let mut buf2 = [1i32, 2, 3, 4];
+    let into_nil = SliceMutAccessor::new(&mut buf2).offset_into(Nil);
+    assert_eq!(into_nil.offset_index(), 0);
+
+    let mut buf3 = [1i32, 2, 3, 4];
+    let into_basis =
+        SliceMutAccessor::new(&mut buf3).offset_into(BasisCombination::<Nil>::default());
+    assert_eq!(into_basis.offset_index(), 0);
 }
 
 #[test]
